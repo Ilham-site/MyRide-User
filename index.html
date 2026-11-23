@@ -8,9 +8,9 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Leaflet CSS & JS (OpenStreetMap Free) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Google Maps JavaScript API + Places Library -->
+  <!-- GANTIKAN YOUR_GOOGLE_MAPS_API_KEY DENGAN API KEY ANDA -->
+  <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&libraries=places&callback=initMap" async defer></script>
 
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -22,6 +22,22 @@
 
   <style>
     #map { height: 320px; width: 100%; border-radius: 0.75rem; }
+    /* Styling tambahan untuk Google Places Autocomplete dropdown */
+    .pac-container {
+      border-radius: 0.5rem;
+      margin-top: 4px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      border: 1px solid #e5e7eb;
+      font-family: inherit;
+      z-index: 9999 !important;
+    }
+    .pac-item {
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    .pac-item:hover {
+      background-color: #eef2ff;
+    }
   </style>
 </head>
 <body class="bg-gray-100 text-gray-800 font-sans pb-12">
@@ -47,37 +63,39 @@
 
     <!-- Section Map -->
     <div class="bg-white p-3 rounded-xl shadow">
-      <div id="map" class="shadow-inner"></div>
+      <div id="map" class="shadow-inner bg-gray-200 flex items-center justify-center text-gray-500 text-sm">
+        Memuatkan Google Maps...
+      </div>
     </div>
 
     <!-- Booking Form Section -->
     <div id="bookingSection" class="bg-white p-5 rounded-xl shadow space-y-4">
       <h2 class="text-lg font-bold text-gray-800 border-b pb-2"><i class="fa-solid fa-route text-indigo-600 mr-2"></i> Tempah Pemanduan</h2>
 
-      <!-- Location Pickers (Text Input for Geocoding) -->
+      <!-- Location Pickers (Google Places Autocomplete + Geocoding) -->
       <div class="grid grid-cols-1 gap-4">
         <!-- Pick Up -->
         <div>
           <label class="text-xs font-bold text-gray-700 block mb-1">Lokasi Pick Up</label>
           <div class="flex space-x-2">
-            <input type="text" id="pickupInput" class="w-full p-2 border rounded-lg bg-gray-50 text-sm" placeholder="Contoh: Kolej Pendeta Za'ba UKM">
-            <button onclick="searchLocation('pickup')" class="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 transition">
+            <input type="text" id="pickupInput" class="w-full p-2 border rounded-lg bg-gray-50 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Taip & pilih: Kolej Pendeta Za'ba UKM">
+            <button type="button" onclick="searchLocation('pickup')" class="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 transition shrink-0">
               <i class="fa-solid fa-magnifying-glass"></i> Cari
             </button>
           </div>
-          <span id="pickupBadge" class="text-[10px] text-rose-500 mt-1 block">Sila cari lokasi...</span>
+          <span id="pickupBadge" class="text-[10px] text-rose-500 mt-1 block">Sila taip dan pilih lokasi dari senarai...</span>
         </div>
 
         <!-- Drop Off -->
         <div>
           <label class="text-xs font-bold text-gray-700 block mb-1">Lokasi Drop Off</label>
           <div class="flex space-x-2">
-            <input type="text" id="dropoffInput" class="w-full p-2 border rounded-lg bg-gray-50 text-sm" placeholder="Contoh: KTM Kajang">
-            <button onclick="searchLocation('dropoff')" class="bg-rose-600 text-white px-4 py-2 rounded-lg hover:bg-rose-700 transition">
+            <input type="text" id="dropoffInput" class="w-full p-2 border rounded-lg bg-gray-50 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Taip & pilih: KTM Kajang">
+            <button type="button" onclick="searchLocation('dropoff')" class="bg-rose-600 text-white px-4 py-2 rounded-lg hover:bg-rose-700 transition shrink-0">
               <i class="fa-solid fa-magnifying-glass"></i> Cari
             </button>
           </div>
-          <span id="dropoffBadge" class="text-[10px] text-rose-500 mt-1 block">Sila cari lokasi...</span>
+          <span id="dropoffBadge" class="text-[10px] text-rose-500 mt-1 block">Sila taip dan pilih lokasi dari senarai...</span>
         </div>
       </div>
 
@@ -154,7 +172,7 @@
     <!-- Active Order Status Panel -->
     <div id="activeOrderPanel" class="hidden bg-white p-5 rounded-xl shadow space-y-4 border-2 border-indigo-500">
       
-      <!-- In-UI Notification Banner (Replaces Alerts) -->
+      <!-- In-UI Notification Banner -->
       <div id="uiNotification" class="hidden w-full p-3 rounded-lg text-sm font-bold text-center transition-all"></div>
 
       <div class="flex justify-between items-center border-b pb-3">
@@ -253,7 +271,8 @@
     let searchTimer = null;
     let timerSeconds = 60;
 
-    let map, pickupMarker, dropoffMarker;
+    let map, geocoder, pickupMarker, dropoffMarker;
+    let pickupAutocomplete, dropoffAutocomplete;
     let pickupCoords = null; 
     let dropoffCoords = null;
     let calculatedDistance = 0;
@@ -263,15 +282,62 @@
     const MAX_UKM_RADIUS_KM = 5.0;
 
     // -----------------------------------------------------------------
-    // INIT & AUTO LOGOUT LOGIC (1.5 Jam)
+    // GOOGLE MAPS INITIALIZATION & AUTOCOMPLETE
+    // -----------------------------------------------------------------
+    function initMap() {
+      map = new google.maps.Map(document.getElementById('map'), {
+        center: UKM_CENTER,
+        zoom: 14,
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: false
+      });
+
+      geocoder = new google.maps.Geocoder();
+
+      // Hadkan carian Autocomplete ke Malaysia & utamakan kawasan sekitar UKM/Bangi/Kajang
+      const defaultBounds = new google.maps.LatLngBounds(
+        new google.maps.LatLng(2.8500, 101.7000),
+        new google.maps.LatLng(3.0500, 101.8800)
+      );
+
+      const autocompleteOptions = {
+        bounds: defaultBounds,
+        componentRestrictions: { country: "my" },
+        fields: ["geometry", "name", "formatted_address"]
+      };
+
+      const pickupInput = document.getElementById('pickupInput');
+      const dropoffInput = document.getElementById('dropoffInput');
+
+      pickupAutocomplete = new google.maps.places.Autocomplete(pickupInput, autocompleteOptions);
+      dropoffAutocomplete = new google.maps.places.Autocomplete(dropoffInput, autocompleteOptions);
+
+      // Listener bila user pilih dari senarai cadangan Pick Up
+      pickupAutocomplete.addListener('place_changed', () => {
+        const place = pickupAutocomplete.getPlace();
+        if (!place.geometry || !place.geometry.location) {
+          searchLocation('pickup');
+          return;
+        }
+        setLocationOnMap('pickup', place.geometry.location.lat(), place.geometry.location.lng(), place.name);
+      });
+
+      // Listener bila user pilih dari senarai cadangan Drop Off
+      dropoffAutocomplete.addListener('place_changed', () => {
+        const place = dropoffAutocomplete.getPlace();
+        if (!place.geometry || !place.geometry.location) {
+          searchLocation('dropoff');
+          return;
+        }
+        setLocationOnMap('dropoff', place.geometry.location.lat(), place.geometry.location.lng(), place.name);
+      });
+    }
+
+    // -----------------------------------------------------------------
+    // AUTO LOGOUT LOGIC (1.5 Jam)
     // -----------------------------------------------------------------
     window.onload = function() {
-      map = L.map('map').setView([2.9289, 101.7801], 14);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '© OpenStreetMap'
-      }).addTo(map);
-
       const lastLogin = localStorage.getItem('myride_login_time');
       if (lastLogin) {
         const timeDiff = Date.now() - parseInt(lastLogin);
@@ -288,9 +354,9 @@
     };
 
     // -----------------------------------------------------------------
-    // MAP SEARCH LOCATION
+    // MAP SEARCH LOCATION (MANUAL FALLBACK BUTTON & PIN UPDATE)
     // -----------------------------------------------------------------
-    async function searchLocation(type) {
+    function searchLocation(type) {
       const inputId = type === 'pickup' ? 'pickupInput' : 'dropoffInput';
       const badgeId = type === 'pickup' ? 'pickupBadge' : 'dropoffBadge';
       let query = document.getElementById(inputId).value;
@@ -300,40 +366,63 @@
       document.getElementById(badgeId).innerText = "Sedang mencari...";
       document.getElementById(badgeId).className = "text-[10px] text-amber-500 mt-1 block";
 
-      try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query + ', Selangor, Malaysia')}&limit=1`);
-        const data = await res.json();
-
-        if (data.length > 0) {
-          const lat = parseFloat(data[0].lat);
-          const lng = parseFloat(data[0].lon);
-          const displayName = data[0].display_name.split(',')[0];
-
-          document.getElementById(inputId).value = displayName;
-
-          if (type === 'pickup') {
-            pickupCoords = { lat, lng };
-            if (pickupMarker) map.removeLayer(pickupMarker);
-            pickupMarker = L.marker([lat, lng], { title: 'Pick Up' }).addTo(map).bindPopup("Pick Up: " + displayName).openPopup();
-            document.getElementById(badgeId).innerText = "Lokasi Dijumpai ✓";
-            document.getElementById(badgeId).className = "text-[10px] text-emerald-600 font-bold mt-1 block";
-          } else {
-            dropoffCoords = { lat, lng };
-            if (dropoffMarker) map.removeLayer(dropoffMarker);
-            dropoffMarker = L.marker([lat, lng], { title: 'Drop Off' }).addTo(map).bindPopup("Drop Off: " + displayName).openPopup();
-            document.getElementById(badgeId).innerText = "Lokasi Dijumpai ✓";
-            document.getElementById(badgeId).className = "text-[10px] text-emerald-600 font-bold mt-1 block";
-          }
-          
-          map.setView([lat, lng], 15);
-          calculateFare();
+      geocoder.geocode({ 
+        address: query + ', Selangor, Malaysia',
+        componentRestrictions: { country: 'MY' }
+      }, (results, status) => {
+        if (status === 'OK' && results[0]) {
+          const location = results[0].geometry.location;
+          const displayName = results[0].formatted_address.split(',')[0];
+          setLocationOnMap(type, location.lat(), location.lng(), displayName);
         } else {
-          document.getElementById(badgeId).innerText = "Lokasi tidak dijumpai. Sila cuba kata kunci lain.";
+          document.getElementById(badgeId).innerText = "Lokasi tidak dijumpai. Sila pilih dari senarai cadangan.";
           document.getElementById(badgeId).className = "text-[10px] text-rose-500 font-bold mt-1 block";
         }
-      } catch (e) {
-        document.getElementById(badgeId).innerText = "Ralat carian laluan.";
+      });
+    }
+
+    function setLocationOnMap(type, lat, lng, displayName) {
+      const inputId = type === 'pickup' ? 'pickupInput' : 'dropoffInput';
+      const badgeId = type === 'pickup' ? 'pickupBadge' : 'dropoffBadge';
+
+      document.getElementById(inputId).value = displayName;
+      document.getElementById(badgeId).innerText = "Lokasi Dijumpai ✓";
+      document.getElementById(badgeId).className = "text-[10px] text-emerald-600 font-bold mt-1 block";
+
+      const pos = { lat, lng };
+
+      if (type === 'pickup') {
+        pickupCoords = pos;
+        if (pickupMarker) pickupMarker.setMap(null);
+        pickupMarker = new google.maps.Marker({
+          position: pos,
+          map: map,
+          title: 'Pick Up: ' + displayName,
+          icon: 'http://maps.google.com/mapfiles/ms/icons/green-dot.png'
+        });
+      } else {
+        dropoffCoords = pos;
+        if (dropoffMarker) dropoffMarker.setMap(null);
+        dropoffMarker = new google.maps.Marker({
+          position: pos,
+          map: map,
+          title: 'Drop Off: ' + displayName,
+          icon: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png'
+        });
       }
+
+      // Laraskan paparan peta supaya nampak kedua-dua pin jika sudah dipilih
+      if (pickupCoords && dropoffCoords) {
+        const bounds = new google.maps.LatLngBounds();
+        bounds.extend(pickupCoords);
+        bounds.extend(dropoffCoords);
+        map.fitBounds(bounds);
+      } else {
+        map.setCenter(pos);
+        map.setZoom(16);
+      }
+
+      calculateFare();
     }
 
     // -----------------------------------------------------------------
@@ -371,11 +460,10 @@
         totalFare = basePriceToUse;
       }
 
-      // Harga dibundarkan terus ke nilai ringgit seterusnya (Contoh: 4.20 -> 5)
       calculatedPrice = Math.ceil(totalFare);
 
       document.getElementById('distanceTxt').innerText = `${calculatedDistance.toFixed(2)} km`;
-      document.getElementById('priceTxt').innerText = `RM ${calculatedPrice}`; // Tiada paparan sen .00
+      document.getElementById('priceTxt').innerText = `RM ${calculatedPrice}`;
       
       const tag = document.getElementById('outUkmTag');
       if (isOutsideUKM) tag.classList.remove('hidden');
@@ -390,7 +478,7 @@
     }
 
     // -----------------------------------------------------------------
-    // UI NOTIFICATION SYSTEM (Ganti Alert Pop-up)
+    // UI NOTIFICATION SYSTEM
     // -----------------------------------------------------------------
     function showUIMessage(msg, type = 'info') {
       const notif = document.getElementById('uiNotification');
@@ -506,8 +594,8 @@
         driverCarModel: null,
         driverCarPlate: null,
         expandedSearch: false,
-        pingedDriverId: null, // Untuk sistem 1 driver 1 masa
-        rejectedBy: [],       // Array driver yang reject
+        pingedDriverId: null,
+        rejectedBy: [],
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       };
 
@@ -568,7 +656,6 @@
         const badge = document.getElementById('orderStatusBadge');
         badge.innerText = data.status === 'SCHEDULED_ACCEPTED' ? 'BERJADUAL DITERIMA' : data.status;
 
-        // BILA PEMANDU ACCEPT (BERJADUAL ATAU SEGERA)
         if (data.status === 'SCHEDULED_ACCEPTED' || data.status === 'ACCEPTED') {
           clearInterval(searchTimer);
           document.getElementById('searchTimerMsg').classList.add('hidden');
@@ -583,11 +670,9 @@
 
           document.getElementById('summaryPrice').innerText = `${Math.ceil(data.finalPrice)}`;
 
-          // Mesej Berbeza ikut type tempahan
           if (data.status === 'SCHEDULED_ACCEPTED') {
             showUIMessage(`<i class="fa-solid fa-calendar-check mr-2"></i> Pemandu telah menempah slot berjadual anda untuk jam <strong>${data.scheduledTime}</strong>. Sila tunggu.`, 'success');
           } else {
-            // Status = ACCEPTED
             if (data.bookingType === 'scheduled') {
               showUIMessage('<i class="fa-solid fa-car-side mr-2"></i> Masa telah tiba! Pemandu kini <strong>sedang dalam perjalanan</strong> ke lokasi anda.', 'success');
             } else {
@@ -606,7 +691,7 @@
         } else if (data.status === 'COMPLETED') {
           showUIMessage('<i class="fa-solid fa-flag-checkered mr-2"></i> Perjalanan selesai! Terima kasih menggunakan MyRide.', 'success');
           syncToGoogleSheet(data);
-          setTimeout(() => { resetOrderUI(); }, 4000); // Reset automatik selepas 4 saat
+          setTimeout(() => { resetOrderUI(); }, 4000);
         } else if (data.status === 'CANCELLED') {
           showUIMessage('<i class="fa-solid fa-ban mr-2"></i> Pesanan dibatalkan.', 'error');
           syncToGoogleSheet(data);
@@ -639,17 +724,22 @@
       document.getElementById('pickupInput').value = '';
       document.getElementById('dropoffInput').value = '';
       document.getElementById('orderNotes').value = '';
-      document.getElementById('pickupBadge').innerText = '';
-      document.getElementById('dropoffBadge').innerText = '';
+      document.getElementById('pickupBadge').innerText = 'Sila taip dan pilih lokasi dari senarai...';
+      document.getElementById('pickupBadge').className = 'text-[10px] text-rose-500 mt-1 block';
+      document.getElementById('dropoffBadge').innerText = 'Sila taip dan pilih lokasi dari senarai...';
+      document.getElementById('dropoffBadge').className = 'text-[10px] text-rose-500 mt-1 block';
       document.getElementById('priceTxt').innerText = 'RM 0';
       document.getElementById('distanceTxt').innerText = '0.0 km';
       document.getElementById('outUkmTag').classList.add('hidden');
       document.getElementById('uiNotification').classList.add('hidden');
       
-      if (pickupMarker) map.removeLayer(pickupMarker);
-      if (dropoffMarker) map.removeLayer(dropoffMarker);
+      if (pickupMarker) pickupMarker.setMap(null);
+      if (dropoffMarker) dropoffMarker.setMap(null);
       pickupCoords = null;
       dropoffCoords = null;
+
+      map.setCenter(UKM_CENTER);
+      map.setZoom(14);
 
       document.getElementById('activeOrderPanel').classList.add('hidden');
       document.getElementById('driverDetails').classList.add('hidden');
