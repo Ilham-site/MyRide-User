@@ -649,9 +649,25 @@
     // -----------------------------------------------------------------
     // AUTHENTICATION & FIRST TIME LOGIN
     // -----------------------------------------------------------------
+    // Kesan jika pengguna membuka web melalui iOS atau in-app browser Telegram
+    const isIOSorTelegram = /iPad|iPhone|iPod|Telegram/i.test(navigator.userAgent);
+
+    // Tangkap hasil log masuk selepas redirect selesai (wajib untuk iOS/Telegram)
+    auth.getRedirectResult().catch(err => {
+      if (err.code !== 'auth/cancelled-popup-request') {
+        alert("Ralat Log Masuk: " + err.message);
+      }
+    });
+
     function googleLogin() {
       const provider = new firebase.auth.GoogleAuthProvider();
-      auth.signInWithPopup(provider).catch(err => alert("Ralat Log Masuk: " + err.message));
+      if (isIOSorTelegram) {
+        // Guna redirect untuk iOS / Telegram supaya tidak disekat popup
+        auth.signInWithRedirect(provider);
+      } else {
+        // Kekalkan popup untuk Android & Desktop
+        auth.signInWithPopup(provider).catch(err => alert("Ralat Log Masuk: " + err.message));
+      }
     }
 
     function googleLogout() {
