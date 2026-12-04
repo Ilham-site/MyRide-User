@@ -326,6 +326,7 @@
     // STATE VARIABLES
     // -----------------------------------------------------------------
     let currentUser = null;
+    let currentUserPhone = "";
     let currentOrderDocId = null;
     let orderListener = null;
     let searchTimer = null;
@@ -729,6 +730,7 @@
         gender: gender
       }, { merge: true });
 
+      currentUserPhone = phone;
       document.getElementById('firstTimeModal').classList.add('hidden');
     }
 
@@ -753,7 +755,7 @@
         customerId: currentUser.uid,
         customerName: currentUser.displayName,
         customerPhoto: currentUser.photoURL,
-        customerPhone: customerPhone,
+        customerPhone: customerUserPhone,
         pickupAddress: document.getElementById('pickupInput').value,
         pickupLat: pickupCoords.lat,
         pickupLng: pickupCoords.lng,
