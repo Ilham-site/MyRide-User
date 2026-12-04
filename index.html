@@ -714,6 +714,7 @@
 
     async function saveUserProfile() {
       const age = document.getElementById('regAge').value;
+      const phone = document.getElementById('regPhone').value.trim();
       const gender = document.getElementById('regGender').value;
       
       if (!age || !gender) return alert("Sila isikan umur dan jantina!");
