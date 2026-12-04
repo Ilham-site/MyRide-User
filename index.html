@@ -187,6 +187,10 @@
           <h4 id="driverName" class="font-bold text-sm text-gray-800 uppercase">Nama Pemandu</h4>
           <p class="text-xs text-gray-600 mt-1"><i class="fa-solid fa-car text-indigo-500 mr-1"></i> <span id="driverCarModel" class="font-semibold">Model Kereta</span></p>
           <p class="text-xs text-gray-600"><i class="fa-solid fa-id-card text-indigo-500 mr-1"></i> Plat: <span id="driverCarPlate" class="font-bold text-gray-800 bg-yellow-300 px-1 rounded">PLAT 123</span></p>
+          <p class="text-xs text-gray-600 mt-1">
+          <i class="fa-solid fa-phone text-emerald-600 mr-1"></i> 
+          <a id="driverPhoneLink" href="#" class="font-bold text-indigo-600 underline">-</a>
+          </p>
         </div>
       </div>
 
@@ -718,6 +722,7 @@
         uid: currentUser.uid,
         name: currentUser.displayName,
         email: currentUser.email,
+        phone: phone,
         role: 'customer',
         age: parseInt(age),
         gender: gender
@@ -747,6 +752,7 @@
         customerId: currentUser.uid,
         customerName: currentUser.displayName,
         customerPhoto: currentUser.photoURL,
+        customerPhone: customerPhone,
         pickupAddress: document.getElementById('pickupInput').value,
         pickupLat: pickupCoords.lat,
         pickupLng: pickupCoords.lng,
@@ -765,6 +771,7 @@
         status: 'SEARCHING',
         driverId: null,
         driverName: null,
+        driverPhone: null,
         driverPhoto: null,
         driverCarModel: null,
         driverCarPlate: null,
@@ -841,6 +848,14 @@
           document.getElementById('driverPhoto').src = data.driverPhoto || 'https://via.placeholder.com/50';
           document.getElementById('driverCarModel').innerText = data.driverCarModel || 'Tidak Dinyatakan';
           document.getElementById('driverCarPlate').innerText = data.driverCarPlate || 'PLAT TIADA';
+          const phoneEl = document.getElementById('driverPhoneLink');
+            if (data.driverPhone) {
+              phoneEl.innerText = data.driverPhone;
+              phoneEl.href = `tel:${data.driverPhone}`; // Boleh terus tekan untuk call
+            } else {
+              phoneEl.innerText = 'Tiada nombor';
+              phoneEl.removeAttribute('href');
+            }
           document.getElementById('reportDriverBtn').classList.remove('hidden');
 
           document.getElementById('summaryPrice').innerText = `${Math.ceil(data.finalPrice)}`;
