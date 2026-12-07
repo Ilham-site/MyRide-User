@@ -138,6 +138,17 @@
         <input type="time" id="scheduledTime" class="w-full p-2 border rounded-lg text-sm">
       </div>
 
+      <!-- Female Driver Preference (Hanya Dipaparkan Untuk Pengguna Perempuan) -->
+      <div id="femaleDriverPreferenceBox" class="hidden bg-pink-50 border border-pink-200 p-3 rounded-xl">
+        <label class="flex items-start space-x-2.5 cursor-pointer select-none">
+          <input type="checkbox" id="preferFemaleDriver" class="mt-0.5 w-4 h-4 accent-pink-600 rounded">
+          <div>
+            <span class="text-xs font-bold text-pink-800 block"><i class="fa-solid fa-venus mr-1"></i> Nak Driver Perempuan Sahaja (Opsional)</span>
+            <span class="text-[10px] text-pink-600 block mt-0.5">Tempahan anda hanya akan dipaparkan kepada pemandu perempuan. Masa menunggu mungkin sedikit lama jika pemandu perempuan terhad.</span>
+          </div>
+        </label>
+      </div>
+
       <!-- Payment Method -->
       <div>
         <label class="text-xs font-semibold text-gray-600 block mb-1">Kaedah Pembayaran</label>
@@ -327,6 +338,7 @@
     // -----------------------------------------------------------------
     let currentUser = null;
     let currentUserPhone = "";
+    let currentUserGender = "";
     let currentOrderDocId = null;
     let orderListener = null;
     let searchTimer = null;
@@ -350,9 +362,9 @@
       map = L.map('map').setView([UKM_CENTER.lat, UKM_CENTER.lng], 13);
       
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-}).addTo(map);
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(map);
 
       map.on('click', function(e) {
         const lat = e.latlng.lat;
@@ -658,10 +670,8 @@
     // -----------------------------------------------------------------
     // AUTHENTICATION & FIRST TIME LOGIN
     // -----------------------------------------------------------------
-    // Kesan jika pengguna membuka web melalui iOS atau in-app browser Telegram
     const isIOSorTelegram = /iPad|iPhone|iPod|Telegram/i.test(navigator.userAgent);
 
-    // Tangkap hasil log masuk selepas redirect selesai (wajib untuk iOS/Telegram)
     auth.getRedirectResult().catch(err => {
       if (err.code !== 'auth/cancelled-popup-request') {
         alert("Ralat Log Masuk: " + err.message);
@@ -671,10 +681,8 @@
     function googleLogin() {
       const provider = new firebase.auth.GoogleAuthProvider();
       if (isIOSorTelegram) {
-        // Guna redirect untuk iOS / Telegram supaya tidak disekat popup
         auth.signInWithRedirect(provider);
       } else {
-        // Kekalkan popup untuk Android & Desktop
         auth.signInWithPopup(provider).catch(err => alert("Ralat Log Masuk: " + err.message));
       }
     }
@@ -695,11 +703,30 @@
         const userDoc = await db.collection('users').doc(user.uid).get();
         if (!userDoc.exists || !userDoc.data().age || !userDoc.data().gender) {
           document.getElementById('firstTimeModal').classList.remove('hidden');
+        } else {
+          const uData = userDoc.data();
+          currentUserPhone = uData.phone || "";
+          currentUserGender = uData.gender || "";
+          updateFemalePreferenceVisibility();
         }
       } else {
         currentUser = null;
+        currentUserGender = "";
+        updateFemalePreferenceVisibility();
       }
     });
+
+    // Papar kotak pilihan "Nak Driver Perempuan" jika user ialah Perempuan
+    function updateFemalePreferenceVisibility() {
+      const box = document.getElementById('femaleDriverPreferenceBox');
+      const checkbox = document.getElementById('preferFemaleDriver');
+      if (currentUserGender === 'Perempuan') {
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+        if (checkbox) checkbox.checked = false;
+      }
+    }
 
     function updateUIOnLogin() {
       document.getElementById('userInfo').innerHTML = `
@@ -731,6 +758,8 @@
       }, { merge: true });
 
       currentUserPhone = phone;
+      currentUserGender = gender;
+      updateFemalePreferenceVisibility();
       document.getElementById('firstTimeModal').classList.add('hidden');
     }
 
@@ -751,11 +780,16 @@
       const isOutUkm = distFromUKM > MAX_UKM_RADIUS_KM;
       const paxCount = parseInt(document.getElementById('passengerCount').value);
 
+      // Semak sama ada pengguna perempuan menanda pilihan driver perempuan
+      const preferFemale = (currentUserGender === 'Perempuan') && document.getElementById('preferFemaleDriver').checked;
+
       const orderData = {
         customerId: currentUser.uid,
         customerName: currentUser.displayName,
+        customerGender: currentUserGender,
         customerPhoto: currentUser.photoURL,
         customerPhone: currentUserPhone,
+        preferFemaleDriver: preferFemale,
         pickupAddress: document.getElementById('pickupInput').value,
         pickupLat: pickupCoords.lat,
         pickupLng: pickupCoords.lng,
@@ -796,7 +830,10 @@
         document.getElementById('summaryPassenger').innerText = paxCount;
         document.getElementById('summaryPrice').innerText = `${calculatedPrice}`;
         
-        showUIMessage('<i class="fa-solid fa-spinner fa-spin mr-2"></i> Sistem sedang mencari pemandu yang berkelapangan...', 'info');
+        const searchingText = preferFemale 
+          ? '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Sistem sedang mencari <strong>pemandu perempuan</strong> yang berkelapangan...'
+          : '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Sistem sedang mencari pemandu yang berkelapangan...';
+        showUIMessage(searchingText, 'info');
 
         startSearchTimer();
         listenToOrderUpdates(currentOrderDocId);
@@ -852,13 +889,13 @@
           document.getElementById('driverCarModel').innerText = data.driverCarModel || 'Tidak Dinyatakan';
           document.getElementById('driverCarPlate').innerText = data.driverCarPlate || 'PLAT TIADA';
           const phoneEl = document.getElementById('driverPhoneLink');
-            if (data.driverPhone) {
-              phoneEl.innerText = data.driverPhone;
-              phoneEl.href = `tel:${data.driverPhone}`; // Boleh terus tekan untuk call
-            } else {
-              phoneEl.innerText = 'Tiada nombor';
-              phoneEl.removeAttribute('href');
-            }
+          if (data.driverPhone) {
+            phoneEl.innerText = data.driverPhone;
+            phoneEl.href = `tel:${data.driverPhone}`;
+          } else {
+            phoneEl.innerText = 'Tiada nombor';
+            phoneEl.removeAttribute('href');
+          }
           document.getElementById('reportDriverBtn').classList.remove('hidden');
 
           document.getElementById('summaryPrice').innerText = `${Math.ceil(data.finalPrice)}`;
@@ -917,6 +954,7 @@
       document.getElementById('pickupInput').value = '';
       document.getElementById('dropoffInput').value = '';
       document.getElementById('orderNotes').value = '';
+      document.getElementById('preferFemaleDriver').checked = false;
       document.getElementById('pickupBadge').innerText = 'Taip nama lokasi, pilih dari senarai, guna GPS, atau klik peta...';
       document.getElementById('pickupBadge').className = 'text-[10px] text-rose-500 mt-1 block';
       document.getElementById('dropoffBadge').innerText = 'Taip nama lokasi, pilih dari senarai, atau klik peta...';
