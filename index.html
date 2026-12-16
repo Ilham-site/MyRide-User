@@ -285,22 +285,11 @@
     // PRESET LOKASI: UKM, BANGI, KAJANG, SOUTHVILLE, SEPANG, TBS,
     // ALAM SARI, BANDAR SERI PUTRA, UPM & LOKASI FAMOUS LAIN
     // -----------------------------------------------------------------
-    const PRESET_LOCATIONS = [
-      // TBS & Bandar Tasik Selatan
-      { title: "TBS (Terminal Bersepadu Selatan)", subtitle: "Bandar Tasik Selatan, Kuala Lumpur", lat: 3.0764, lng: 101.7107, keywords: "tbs terminal bersepadu selatan bts" },
-      { title: "Stesen LRT / KTM / ERL Bandar Tasik Selatan", subtitle: "Bandar Tasik Selatan, Kuala Lumpur", lat: 3.0761, lng: 101.7114, keywords: "bts tasik selatan erl ktm lrt" },
-
-      // Kajang, Puncak Hijauan, Hijauan Heights, Vista Hijauan, Surau An-Najah, Hentian Kajang
-      { title: "Puncak Hijauan", subtitle: "Sungai Tangkas / Kajang, Selangor", lat: 2.9438, lng: 101.7875, keywords: "puncak hijauan sungai tangkas kajang" },
-      { title: "Hijauan Heights", subtitle: "Bangi / Kajang, Selangor", lat: 2.9465, lng: 101.7920, keywords: "hijauan heights hijauan height bangi kajang" },
-      { title: "Vista Hijauan", subtitle: "Sungai Tangkas / Kajang, Selangor", lat: 2.9422, lng: 101.7858, keywords: "vista hijauan sungai tangkas kajang" },
-      { title: "Taman Vista Emas", subtitle: "Berdekatan Puncak Hijauan, Kajang", lat: 2.9428, lng: 101.7852, keywords: "vista emas puncak hijauan sungai tangkas" },
-      { title: "Surau An-Najah Taman Universiti", subtitle: "Taman Universiti, Kajang / Bangi", lat: 2.9522, lng: 101.7842, keywords: "surau an najah an-najah taman universiti" },
-      { title: "Hentian Kajang (Jalan Reko)", subtitle: "Terminal Bas & Pejabat Kerajaan, Kajang", lat: 2.9619, lng: 101.7916, keywords: "hentian kajang jalan reko bas kwsp" },
-      { title: "Stesen KTM & MRT Kajang", subtitle: "Jalan Bukit, Kajang", lat: 2.9830, lng: 101.7905, keywords: "ktm kajang mrt kajang stadium" },
-      { title: "Bandar Kajang / Plaza Metro", subtitle: "Pusat Bandar Kajang, Selangor", lat: 2.9927, lng: 101.7878, keywords: "kajang town plaza metro" },
-
-      // UKM
+const PRESET_LOCATIONS = [
+      // ==========================================
+      // 1. UKM (KOLEJ, FAKULTI, INSTITUT & KEMUDAHAN)
+      // ==========================================
+      // Kolej Kediaman
       { title: "Kolej Pendeta Za'ba (KPZ), UKM", subtitle: "Lingkungan 2, UKM Bangi", lat: 2.9189, lng: 101.7717, keywords: "kpz pendeta zaba kolej ukm" },
       { title: "Kolej Keris Mas (KKM), UKM", subtitle: "Lingkungan 2, UKM Bangi", lat: 2.9182, lng: 101.7802, keywords: "kkm keris mas kolej ukm" },
       { title: "Kolej Ibu Zain (KIZ), UKM", subtitle: "Lingkungan 2, UKM Bangi", lat: 2.9218, lng: 101.7758, keywords: "kiz ibu zain kolej ukm" },
@@ -311,26 +300,136 @@
       { title: "Kolej Burhanuddin Helmi (KBH), UKM", subtitle: "Lingkungan 1, UKM Bangi", lat: 2.9324, lng: 101.7779, keywords: "kbh burhanuddin helmi kolej ukm" },
       { title: "Kolej Rahim Kajai (KRK), UKM", subtitle: "Lingkungan 1, UKM Bangi", lat: 2.9329, lng: 101.7803, keywords: "krk rahim kajai kolej ukm" },
       { title: "Kolej Tun Hussein Onn (KTHO), UKM", subtitle: "Lingkungan 1, UKM Bangi", lat: 2.9301, lng: 101.7812, keywords: "ktho tun hussein onn kolej ukm" },
-      { title: "Pintu Utama UKM / DECTAR", subtitle: "Persiaran Universiti, UKM", lat: 2.9304, lng: 101.7774, keywords: "dectar pintu utama canselori ukm" },
-      { title: "Fakulti Teknologi & Sains Maklumat (FTSM), UKM", subtitle: "UKM Bangi", lat: 2.9182, lng: 101.7712, keywords: "ftsm fsktm komputer ukm" },
-      { title: "Fakulti Kejuruteraan & Alam Bina (FKAB), UKM", subtitle: "UKM Bangi", lat: 2.9209, lng: 101.7715, keywords: "fkab kejuruteraan ukm" },
-      { title: "Fakulti Sains & Teknologi (FST), UKM", subtitle: "UKM Bangi", lat: 2.9254, lng: 101.7768, keywords: "fst sains teknologi ukm" },
-      { title: "Perpustakaan Tun Seri Lanang (PTSL), UKM", subtitle: "UKM Bangi", lat: 2.9281, lng: 101.7787, keywords: "ptsl perpustakaan ukm" },
-      { title: "Stesen KTM UKM", subtitle: "Bangi, Selangor", lat: 2.9396, lng: 101.7888, keywords: "ktm ukm komuter" },
+      { title: "Kolej Tun Dr. Ismail (KTDI), UKM", subtitle: "Kampus Cheras / HCTM, Kuala Lumpur", lat: 3.1035, lng: 101.7250, keywords: "ktdi tun dr ismail kolej ukm cheras" },
+      { title: "Kolej Tun Syed Nasir (KTSN), UKM", subtitle: "Kampus Kuala Lumpur (Jalan Temerloh)", lat: 3.1645, lng: 101.7062, keywords: "ktsn tun syed nasir kolej ukm kl" },
 
-      // Bangi, Alam Sari, Bandar Seri Putra, Southville
-      { title: "Alam Sari", subtitle: "Bangi / Kajang, Selangor", lat: 2.9355, lng: 101.7972, keywords: "alam sari bangi kajang" },
+      // Fakulti & Pusat Pengajian
+      { title: "Fakulti Teknologi & Sains Maklumat (FTSM), UKM", subtitle: "Lingkungan 2, UKM Bangi", lat: 2.9182, lng: 101.7712, keywords: "ftsm fsktm komputer teknologi maklumat ukm" },
+      { title: "Fakulti Kejuruteraan & Alam Bina (FKAB), UKM", subtitle: "Lingkungan 2, UKM Bangi", lat: 2.9209, lng: 101.7715, keywords: "fkab kejuruteraan alam bina ukm" },
+      { title: "Fakulti Sains & Teknologi (FST), UKM", subtitle: "Lingkungan 1, UKM Bangi", lat: 2.9254, lng: 101.7768, keywords: "fst sains teknologi ukm" },
+      { title: "Fakulti Ekonomi & Pengurusan (FEP), UKM", subtitle: "Lingkungan 1, UKM Bangi", lat: 2.9234, lng: 101.7755, keywords: "fep ekonomi pengurusan ukm" },
+      { title: "Fakulti Pendidikan (FPEND), UKM", subtitle: "Lingkungan 1, UKM Bangi", lat: 2.9312, lng: 101.7770, keywords: "fpend pendidikan ukm" },
+      { title: "Fakulti Pengajian Islam (FPI), UKM", subtitle: "Lingkungan 1, UKM Bangi", lat: 2.9289, lng: 101.7775, keywords: "fpi pengajian islam ukm" },
+      { title: "Fakulti Sains Sosial & Kemanusiaan (FSSK), UKM", subtitle: "Lingkungan 1, UKM Bangi", lat: 2.9285, lng: 101.7801, keywords: "fssk sains sosial kemanusiaan ukm" },
+      { title: "Fakulti Undang-Undang (FUU), UKM", subtitle: "Lingkungan 2, UKM Bangi", lat: 2.9168, lng: 101.7728, keywords: "fuu undang undang law ukm" },
+      { title: "UKMShape (Pusat Pembentukan Pendidikan Lanjutan)", subtitle: "UKM Bangi", lat: 2.9248, lng: 101.7745, keywords: "ukmshape pkp ukm" },
+      { title: "Fakulti Perubatan (FPER) & HCTM", subtitle: "Bandar Tun Razak, Cheras, KL", lat: 3.1008, lng: 101.7259, keywords: "fper hctm hukm hospital ukm cheras" },
+      { title: "Fakulti Farmasi / Pergigian / Sains Kesihatan", subtitle: "Kampus Kuala Lumpur (Jalan Raja Muda)", lat: 3.1688, lng: 101.7011, keywords: "ffar fpg fsk farmasi pergigian sains kesihatan ukm kl" },
+
+      // Institut, Bangunan Utama & Kemudahan Kampus
+      { title: "Pintu Utama UKM / DECTAR", subtitle: "Persiaran Universiti, UKM Bangi", lat: 2.9304, lng: 101.7774, keywords: "dectar pintu utama canselori ukm" },
+      { title: "Perpustakaan Tun Seri Lanang (PTSL), UKM", subtitle: "Lingkungan 1, UKM Bangi", lat: 2.9281, lng: 101.7787, keywords: "ptsl perpustakaan library ukm" },
+      { title: "Perpustakaan Undang-Undang, UKM", subtitle: "Lingkungan 2, UKM Bangi", lat: 2.9165, lng: 101.7725, keywords: "perpustakaan undang law library ukm" },
+      { title: "PUSANIKA & Medan Selera / Bank Islam / ATM, UKM", subtitle: "Pusat Aktiviti Pelajar, UKM Bangi", lat: 2.9276, lng: 101.7762, keywords: "pusanika medan selera pos bank islam cimb atm ukm" },
+      { title: "Masjid Universiti UKM", subtitle: "Persiaran Universiti, UKM Bangi", lat: 2.9292, lng: 101.7772, keywords: "masjid universiti ukm" },
+      { title: "Pusat Kesihatan Universiti (PKU), UKM", subtitle: "Lingkungan 1, UKM Bangi", lat: 2.9298, lng: 101.7752, keywords: "pku klinik kesihatan ukm" },
+      { title: "Pusat Sukan & Stadium UKM", subtitle: "Persiaran Universiti, UKM Bangi", lat: 2.9348, lng: 101.7815, keywords: "pusat sukan stadium padang gelanggang ukm" },
+      { title: "Tasik UKM / Taman Botani Bangi", subtitle: "UKM Bangi", lat: 2.9242, lng: 101.7815, keywords: "tasik ukm taman botani bangi" },
+      { title: "Institut Sel Fuel (SELFUEL) & IMEN", subtitle: "Lingkungan 2, UKM Bangi", lat: 2.9220, lng: 101.7716, keywords: "selfuel imen ikp institut ukm" },
+      { title: "Institut ATMA / KITA / Islam Hadhari", subtitle: "Lingkungan 1, UKM Bangi", lat: 2.9265, lng: 101.7765, keywords: "atma kita hadhari institut ukm" },
+      { title: "Stesen KTM UKM", subtitle: "Jalan Reko / Bangi, Selangor", lat: 2.9396, lng: 101.7888, keywords: "ktm ukm komuter" },
+
+      // ==========================================
+      // 2. SUNGAI TANGKAS, PUNCAK HIJAUAN, ALAM SARI & KAJANG 2
+      // ==========================================
+      { title: "Puncak Hijauan Condominium", subtitle: "Sungai Tangkas / Kajang, Selangor", lat: 2.9438, lng: 101.7875, keywords: "puncak hijauan sungai tangkas kajang" },
+      { title: "Hijauan Heights", subtitle: "Sungai Tangkas / Kajang, Selangor", lat: 2.9465, lng: 101.7920, keywords: "hijauan heights hijauan height bangi kajang" },
+      { title: "Vista Hijauan", subtitle: "Sungai Tangkas / Kajang, Selangor", lat: 2.9422, lng: 101.7858, keywords: "vista hijauan sungai tangkas kajang" },
+      { title: "Taman Vista Emas", subtitle: "Sungai Tangkas / Kajang, Selangor", lat: 2.9428, lng: 101.7852, keywords: "vista emas puncak hijauan sungai tangkas" },
+      { title: "Vista Bangi Service Apartment", subtitle: "Jalan Reko, Kajang / Bangi", lat: 2.9378, lng: 101.7892, keywords: "vista bangi jalan reko rbs" },
+      { title: "Tiara Imperio Residence", subtitle: "Jalan Reko / Bangi, Selangor", lat: 2.9335, lng: 101.7852, keywords: "tiara imperio residence bangi kajang" },
+      { title: "Surau An-Najah Taman Universiti", subtitle: "Taman Universiti, Kajang / Bangi", lat: 2.9522, lng: 101.7842, keywords: "surau an najah an-najah taman universiti" },
+      { title: "Taman Universiti (Kajang / Bangi)", subtitle: "Jalan Reko / Bangi, Selangor", lat: 2.9355, lng: 101.7925, keywords: "taman universiti kajang bangi" },
+      { title: "German-Malaysian Institute (GMI)", subtitle: "Jalan Ilmiah, Taman Universiti, Kajang", lat: 2.9325, lng: 101.7955, keywords: "gmi german malaysian institute taman universiti" },
+      { title: "Alam Sari", subtitle: "Bangi / Kajang, Selangor", lat: 2.9355, lng: 101.7972, keywords: "alam sari bangi kajang rbs alamsari" },
+      { title: "MIRAI Residences @ Kajang 2", subtitle: "Kajang 2, Kajang, Selangor", lat: 2.9612, lng: 101.7938, keywords: "mirai residences kajang 2" },
+      { title: "Restoran Faris Maju / NKE Sungai Tangkas", subtitle: "Sungai Tangkas / Jalan Reko, Kajang", lat: 2.9425, lng: 101.7885, keywords: "faris maju nke mamak sungai tangkas" },
+
+      // ==========================================
+      // 3. BANDAR KAJANG, JALAN REKO & MKH
+      // ==========================================
+      { title: "Hentian Kajang (Jalan Reko)", subtitle: "Terminal Bas & Pejabat Kerajaan, Kajang", lat: 2.9619, lng: 101.7916, keywords: "hentian kajang jalan reko bas kwsp jpn imigresen" },
+      { title: "Reko Sentral", subtitle: "Jalan Reko, Kajang, Selangor", lat: 2.9655, lng: 101.7902, keywords: "reko sentral jalan reko kajang" },
+      { title: "Stesen KTM & MRT Kajang", subtitle: "Jalan Bukit, Kajang", lat: 2.9830, lng: 101.7905, keywords: "ktm kajang mrt kajang" },
+      { title: "Stesen MRT Stadium Kajang & Sate Kajang", subtitle: "Pusat Bandar Kajang, Selangor", lat: 2.9942, lng: 101.7865, keywords: "mrt stadium kajang sate hj samuri" },
+      { title: "Bandar Kajang / Plaza Metro Kajang", subtitle: "Pusat Bandar Kajang, Selangor", lat: 2.9899, lng: 101.7881, keywords: "kajang town plaza metro bandar kajang mall" },
+      { title: "Metro Point Complex Kajang", subtitle: "Jalan Jelok, Bandar Kajang, Selangor", lat: 2.9914, lng: 101.7936, keywords: "metro point complex mall kajang" },
+      { title: "MKH Boulevard / MKH Boulevard 2", subtitle: "Jalan Bukit / Bandar Kajang", lat: 2.9908, lng: 101.7882, keywords: "mkh boulevard 1 2 kajang" },
+      { title: "MKH Avenue 2", subtitle: "Bandar Kajang, Selangor", lat: 2.9922, lng: 101.7875, keywords: "mkh avenue 2 kajang" },
+      { title: "Hospital Kajang", subtitle: "Jalan Semenyih, Kajang", lat: 2.9935, lng: 101.7928, keywords: "hospital kajang" },
+      { title: "KPJ Kajang Specialist Hospital", subtitle: "Jalan Cheras, Kajang", lat: 3.0012, lng: 101.7862, keywords: "kpj kajang specialist" },
+
+      // ==========================================
+      // 4. BANDAR BARU BANGI (SEKSYEN 1 - 15)
+      // ==========================================
+      { title: "Bangi Golf Resort (Seksyen 1)", subtitle: "Seksyen 1, Bandar Baru Bangi", lat: 2.9565, lng: 101.7632, keywords: "bangi golf resort seksyen 1" },
+      { title: "Seksyen 3, Bandar Baru Bangi", subtitle: "Bandar Baru Bangi, Selangor", lat: 2.9442, lng: 101.7725, keywords: "seksyen 3 bangi" },
+      { title: "Seksyen 4, Bandar Baru Bangi", subtitle: "Bandar Baru Bangi, Selangor", lat: 2.9525, lng: 101.7735, keywords: "seksyen 4 bangi" },
+      { title: "KipMall Bangi (Warta)", subtitle: "Seksyen 6, Bandar Baru Bangi", lat: 2.9389, lng: 101.7676, keywords: "kipmall warta bangi seksyen 6 mall" },
+      { title: "Seksyen 7, Bandar Baru Bangi", subtitle: "Bandar Baru Bangi, Selangor", lat: 2.9668, lng: 101.7745, keywords: "seksyen 7 bangi jpj kedai makan" },
+      { title: "Seksyen 8, Bandar Baru Bangi", subtitle: "Bandar Baru Bangi, Selangor", lat: 2.9628, lng: 101.7615, keywords: "seksyen 8 bangi" },
+      { title: "Evo Mall & Kompleks PKNS Bangi", subtitle: "Seksyen 9, Bandar Baru Bangi", lat: 2.9622, lng: 101.7555, keywords: "evo mall pkns bangi seksyen 9" },
+      { title: "Bangi Sentral", subtitle: "Seksyen 9, Bandar Baru Bangi", lat: 2.9615, lng: 101.7548, keywords: "bangi sentral seksyen 9 butik kafe gepuk" },
+      { title: "Kolej Poly-Tech MARA (KPTM) Bangi", subtitle: "Seksyen 14, Bandar Baru Bangi", lat: 2.9365, lng: 101.7685, keywords: "kptm bangi seksyen 14" },
+      { title: "IPGM Kampus Pendidikan Islam", subtitle: "Bandar Baru Bangi, Selangor", lat: 2.9395, lng: 101.7645, keywords: "ipgm maktab perguruan islam bangi" },
+      { title: "Bangi Gateway Shopping Complex", subtitle: "Seksyen 15, Bandar Baru Bangi", lat: 2.9335, lng: 101.7650, keywords: "bangi gateway seksyen 15 mall" },
+      { title: "Hospital Pakar An-Nur", subtitle: "Seksyen 15, Bandar Baru Bangi", lat: 2.9342, lng: 101.7648, keywords: "hospital an nur annur bangi seksyen 15" },
+      { title: "Bangi Avenue & Bangi Wonderland", subtitle: "Bangi Lama / Bukit Mahkota", lat: 2.8935, lng: 101.7928, keywords: "bangi avenue adelia bangi wonderland" },
+
+      // ==========================================
+      // 5. MASJID & SURAU UTAMA (BANGI & KAJANG)
+      // ==========================================
+      { title: "Masjid Al-Hasanah", subtitle: "Seksyen 9, Bandar Baru Bangi", lat: 2.9589, lng: 101.7528, keywords: "masjid al hasanah al-hasanah bangi seksyen 9" },
+      { title: "Masjid Al-Umm", subtitle: "Seksyen 1, Bandar Baru Bangi", lat: 2.9440, lng: 101.7709, keywords: "masjid al umm al-umm seksyen 1 bangi" },
+      { title: "Masjid Teras Jernang", subtitle: "Kampung Teras Jernang, Bangi", lat: 2.9258, lng: 101.7584, keywords: "masjid teras jernang bangi" },
+      { title: "Masjid Kariah Bangi (Masjid Pekan Bangi)", subtitle: "Pekan Bangi Lama, Selangor", lat: 2.9006, lng: 101.7856, keywords: "masjid kariah pekan bangi lama" },
+      { title: "Masjid Bandar Seri Putra", subtitle: "Bandar Seri Putra, Bangi", lat: 2.8859, lng: 101.7799, keywords: "masjid bandar seri putra bsp" },
+      { title: "Masjid Jamek Pekan Kajang", subtitle: "Pusat Bandar Kajang, Selangor", lat: 2.9972, lng: 101.7897, keywords: "masjid jamek pekan kajang" },
+      { title: "Masjid Prima Saujana, Kajang", subtitle: "Prima Saujana, Kajang, Selangor", lat: 3.0049, lng: 101.8064, keywords: "masjid prima saujana kajang" },
+      { title: "Masjid Al-Falah Baru", subtitle: "Kg. Sungai Ramal Dalam, Kajang", lat: 2.9689, lng: 101.7572, keywords: "masjid al falah sungai ramal dalam" },
+      { title: "Masjid Sungai Ramal Luar", subtitle: "Sungai Ramal Luar, Kajang", lat: 2.9844, lng: 101.7642, keywords: "masjid sungai ramal luar kajang" },
+      { title: "Masjid Haji Mat Saman", subtitle: "Sungai Ramal Luar, Kajang", lat: 2.9844, lng: 101.7658, keywords: "masjid haji mat saman sungai ramal" },
+      { title: "Surau Bangi Perdana (Seksyen 3)", subtitle: "Seksyen 3, Bandar Baru Bangi", lat: 2.9469, lng: 101.7810, keywords: "surau bangi perdana seksyen 3" },
+      { title: "Surau Al-Kauthar (Seksyen 4)", subtitle: "Seksyen 4, Bandar Baru Bangi", lat: 2.9579, lng: 101.7745, keywords: "surau al kauthar seksyen 4 bangi" },
+
+      // ==========================================
+      // 6. BANK & HAB ATM UTAMA (BANGI & KAJANG)
+      // ==========================================
+      { title: "RHB Bank Bandar Baru Bangi", subtitle: "Seksyen 9, Bandar Baru Bangi", lat: 2.9593, lng: 101.7550, keywords: "rhb bank atm seksyen 9 bangi" },
+      { title: "Maybank Bandar Baru Bangi", subtitle: "Seksyen 9, Bandar Baru Bangi", lat: 2.9602, lng: 101.7545, keywords: "maybank atm cdm seksyen 9 bangi" },
+      { title: "CIMB Bank Bandar Baru Bangi", subtitle: "Seksyen 8 / Seksyen 9, Bandar Baru Bangi", lat: 2.9612, lng: 101.7562, keywords: "cimb bank atm seksyen 8 9 bangi" },
+      { title: "Bank Islam Bandar Baru Bangi", subtitle: "Seksyen 9, Bandar Baru Bangi", lat: 2.9598, lng: 101.7558, keywords: "bank islam bimb atm seksyen 9 bangi" },
+      { title: "Bank Rakyat Bandar Baru Bangi", subtitle: "Seksyen 9, Bandar Baru Bangi", lat: 2.9608, lng: 101.7552, keywords: "bank rakyat atm seksyen 9 bangi" },
+      { title: "Maybank & CIMB Pekan Kajang", subtitle: "Pusat Bandar Kajang, Selangor", lat: 2.9918, lng: 101.7872, keywords: "maybank cimb public bank rhb atm bandar kajang" },
+
+      // ==========================================
+      // 7. SOUTHVILLE, BANDAR SERI PUTRA, NILAI & USIM
+      // ==========================================
+      { title: "Southville City", subtitle: "Bangi / Dengkil, Selangor", lat: 2.9056, lng: 101.7478, keywords: "southville city bangi dengkil" },
+      { title: "Savanna Boulevard Shops @ Southville", subtitle: "Southville City, Bangi", lat: 2.9068, lng: 101.7622, keywords: "savanna boulevard executive suites southville" },
       { title: "Bandar Seri Putra (BSP)", subtitle: "Bangi, Selangor", lat: 2.8935, lng: 101.7978, keywords: "bandar seri putra bsp bangi" },
-      { title: "Southville City", subtitle: "Bangi / Dengkil, Selangor", lat: 2.9056, lng: 101.7478, keywords: "southville city bangi dengkil savanna" },
-      { title: "Bangi Gateway Shopping Complex", subtitle: "Seksyen 15, Bandar Baru Bangi", lat: 2.9360, lng: 101.7662, keywords: "bangi gateway seksyen 15" },
-      { title: "KipMall Bangi", subtitle: "Seksyen 6, Bandar Baru Bangi", lat: 2.9389, lng: 101.7676, keywords: "kipmall warta bangi" },
-      { title: "Evo Mall & Kompleks PKNS Bangi", subtitle: "Seksyen 9, Bandar Baru Bangi", lat: 2.9618, lng: 101.7537, keywords: "evo mall pkns bangi seksyen 9" },
+      { title: "KUIS / Universiti Islam Selangor (UIS)", subtitle: "Bandar Seri Putra, Bangi", lat: 2.8895, lng: 101.7932, keywords: "kuis uis universiti islam selangor bsp" },
+      { title: "Bandar Bukit Mahkota", subtitle: "Bangi / Kajang, Selangor", lat: 2.8835, lng: 101.7985, keywords: "bukit mahkota bangi" },
+      { title: "Universiti Sains Islam Malaysia (USIM)", subtitle: "Bandar Baru Nilai, Negeri Sembilan", lat: 2.8425, lng: 101.7785, keywords: "usim nilai universiti sains islam malaysia" },
+      { title: "Bandar Baru Nilai / AEON Mall Nilai", subtitle: "Nilai, Negeri Sembilan", lat: 2.8152, lng: 101.7955, keywords: "bandar baru nilai aeon mesamall" },
+      { title: "Stesen KTM Nilai", subtitle: "Pekan Nilai, Negeri Sembilan", lat: 2.8018, lng: 101.7995, keywords: "ktm nilai komuter" },
 
-      // UPM & Sepang
+      // ==========================================
+      // 8. TBS, SERDANG (UPM), PUTRAJAYA, SEPANG & KLIA
+      // ==========================================
+      { title: "TBS (Terminal Bersepadu Selatan)", subtitle: "Bandar Tasik Selatan, Kuala Lumpur", lat: 3.0764, lng: 101.7107, keywords: "tbs terminal bersepadu selatan bts" },
+      { title: "Stesen LRT / KTM / ERL Bandar Tasik Selatan", subtitle: "Bandar Tasik Selatan, Kuala Lumpur", lat: 3.0761, lng: 101.7114, keywords: "bts tasik selatan erl ktm lrt" },
       { title: "Universiti Putra Malaysia (UPM)", subtitle: "Serdang, Selangor", lat: 3.0085, lng: 101.7066, keywords: "upm universiti putra malaysia serdang" },
-      { title: "Hospital Pengajar UPM / Serdang", subtitle: "Serdang / Kajang", lat: 2.9766, lng: 101.7192, keywords: "hospital serdang hpupm" },
+      { title: "Hospital Pengajar UPM (HPUPM) & Hospital Serdang", subtitle: "Serdang / Kajang, Selangor", lat: 2.9766, lng: 101.7192, keywords: "hospital serdang hpupm" },
+      { title: "De Centrum Mall", subtitle: "Kajang / Uniten, Selangor", lat: 2.9796, lng: 101.7384, keywords: "de centrum mall uniten kajang" },
+      { title: "IOI City Mall Putrajaya", subtitle: "Serdang / Putrajaya", lat: 2.9700, lng: 101.7150, keywords: "ioi city mall putrajaya serdang" },
+      { title: "Alamanda Shopping Centre Putrajaya", subtitle: "Presint 1, Putrajaya", lat: 2.9395, lng: 101.7106, keywords: "alamanda shopping centre mall putrajaya" },
+      { title: "Shaftsbury Putrajaya", subtitle: "Presint 1, Putrajaya", lat: 2.9388, lng: 101.7133, keywords: "shaftsbury putrajaya alamanda" },
+      { title: "UNITEN (Universiti Tenaga Nasional)", subtitle: "Kajang / Putrajaya", lat: 2.9752, lng: 101.7285, keywords: "uniten universiti tenaga nasional" },
+      { title: "Putrajaya Sentral (ERL / MRT / Bas)", subtitle: "Presint 7, Putrajaya", lat: 2.9316, lng: 101.6712, keywords: "putrajaya sentral mrt erl" },
       { title: "Bandar Baru Salak Tinggi / Sepang", subtitle: "Sepang, Selangor", lat: 2.8156, lng: 101.7436, keywords: "sepang salak tinggi" },
-      { title: "KLIA / KLIA2", subtitle: "Sepang, Selangor", lat: 2.7456, lng: 101.7072, keywords: "klia klia2 sepang airport" }
+      { title: "KLIA Terminal 1", subtitle: "Sepang, Selangor", lat: 2.7545, lng: 101.7042, keywords: "klia terminal 1 sepang airport" },
+      { title: "KLIA Terminal 2 (klia2)", subtitle: "Sepang, Selangor", lat: 2.7438, lng: 101.6858, keywords: "klia2 klia 2 sepang airport airasia" }
     ];
 
     // -----------------------------------------------------------------
