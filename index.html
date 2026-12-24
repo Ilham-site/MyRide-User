@@ -1246,6 +1246,32 @@ function notifyCustomer(title, body, isUrgent = false) {
           setTimeout(() => { resetOrderUI(); }, 4000);
         }
       });
+
+      const statusChanged = data.status !== lastNotifiedStatus;
+if (statusChanged) {
+  if (data.status === 'SCHEDULED_ACCEPTED') {
+    notifyCustomer(
+      'MyRide: Tempahan Berjadual Diterima',
+      `Slot jam ${data.scheduledTime || ''} telah diterima oleh ${data.driverName || 'pemandu'}.`,
+      false
+    );
+  } else if (data.status === 'ACCEPTED') {
+    notifyCustomer(
+      'MyRide: Pemandu Ditemui!',
+      `${data.driverName || 'Pemandu'} (${data.driverCarPlate || ''}) sedang menuju ke lokasi anda.`,
+      false
+    );
+  } else if (data.status === 'ARRIVED') {
+    notifyCustomer(
+      'MyRide: Pemandu Dah Sampai!',
+      'Pemandu telah tiba di lokasi pick up anda.',
+      true
+    );
+  } else if (data.status === 'CANCELLED') {
+    notifyCustomer('MyRide: Pesanan Dibatalkan', 'Pesanan anda telah dibatalkan.', false);
+  }
+  lastNotifiedStatus = data.status;
+}
     }
 
     async function cancelOrder() {
