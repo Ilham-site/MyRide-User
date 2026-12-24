@@ -412,6 +412,87 @@
 
     const GOOGLE_SHEET_WEBHOOK_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEBAPP_URL"; 
 
+  // ================= [NOTIFIKASI BUNYI + VIBRATE + POPUP MULA] =================
+let notifyAudioCtx = null;
+let lastNotifiedStatus = null;
+
+// WAJIB dipanggil semasa user klik butang (tanpa await) supaya browser izinkan bunyi & noti
+function prepareNotifications() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) {
+      if (!notifyAudioCtx) notifyAudioCtx = new AudioCtx();
+      if (notifyAudioCtx.state === 'suspended') {
+        notifyAudioCtx.resume();
+      }
+    }
+  } catch (e) {}
+
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission().catch(() => {});
+  }
+}
+
+// Bunyi "ting-tong" guna Web Audio API (tak perlu upload fail MP3)
+function playNotiSound(isUrgent = false) {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!notifyAudioCtx) notifyAudioCtx = new AudioCtx();
+    if (notifyAudioCtx.state === 'suspended') notifyAudioCtx.resume();
+
+    const now = notifyAudioCtx.currentTime;
+    // Nada biasa (Accept) vs nada lebih jelas (Dah Sampai)
+    const notes = isUrgent ? [880, 1174, 880, 1174] : [587, 880];
+
+    notes.forEach((freq, i) => {
+      const osc = notifyAudioCtx.createOscillator();
+      const gain = notifyAudioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.16);
+
+      gain.gain.setValueAtTime(0.25, now + i * 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.16 + 0.25);
+
+      osc.connect(gain);
+      gain.connect(notifyAudioCtx.destination);
+
+      osc.start(now + i * 0.16);
+      osc.stop(now + i * 0.16 + 0.26);
+    });
+  } catch (e) {
+    console.log("Bunyi disekat pelayar:", e);
+  }
+}
+
+// Getar (berfungsi di Android; iOS Safari tidak menyokong navigator.vibrate)
+function triggerVibrate(isUrgent = false) {
+  if ('vibrate' in navigator) {
+    navigator.vibrate(isUrgent ? [300, 150, 300, 150, 400] : [200, 100, 200]);
+  }
+}
+
+// Gabung bunyi + getar + popup banner sistem
+function notifyCustomer(title, body, isUrgent = false) {
+  playNotiSound(isUrgent);
+  triggerVibrate(isUrgent);
+
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try {
+      new Notification(title, { body: body, tag: 'myride-status' });
+    } catch (e) {
+      // Chrome di Android wajibkan Service Worker untuk popup Notification
+      if (navigator.serviceWorker) {
+        navigator.serviceWorker.getRegistration().then(reg => {
+          if (reg) reg.showNotification(title, { body: body, tag: 'myride-status' });
+        }).catch(() => {});
+      }
+    }
+  }
+}
+// ================= [NOTIFIKASI BUNYI + VIBRATE + POPUP TAMAT] =================
+    
     // -----------------------------------------------------------------
     // PRESET LOKASI
     // -----------------------------------------------------------------
@@ -1008,6 +1089,9 @@
         return;
       }
 
+      prepareNotifications(); // Buka kunci audio & minta izin notifikasi
+      lastNotifiedStatus = null;
+
       const distFromUKM = calculateDistance(UKM_CENTER.lat, UKM_CENTER.lng, dropoffCoords.lat, dropoffCoords.lng);
       const isOutUkm = distFromUKM > MAX_UKM_RADIUS_KM;
       const paxCount = parseInt(document.getElementById('passengerCount').value);
@@ -1185,6 +1269,7 @@
       stopUserChat(); // [CHATBOX] Tutup dan reset chatbox
       if (orderListener) orderListener();
       currentOrderDocId = null;
+      lastNotifiedStatus = null;
       
       document.getElementById('pickupInput').value = '';
       document.getElementById('dropoffInput').value = '';
