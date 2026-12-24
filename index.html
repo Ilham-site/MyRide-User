@@ -20,6 +20,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
+  <!-- [CHATBOX] Tambah Firebase Realtime Database -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
   <style>
     #map { height: 320px; width: 100%; border-radius: 0.75rem; z-index: 1; }
   </style>
@@ -216,6 +219,34 @@
         </div>
       </div>
 
+      <!-- ================= [CHATBOX USER MULA] ================= -->
+<div id="userChatBox" class="hidden border border-indigo-200 rounded-xl overflow-hidden bg-white shadow-sm">
+  <div class="bg-indigo-600 text-white px-3 py-2 flex justify-between items-center">
+    <span class="text-xs font-bold"><i class="fa-solid fa-comments mr-1.5"></i> Chat Dengan Pemandu</span>
+    <span id="chatCleanupNotice" class="hidden text-[10px] bg-indigo-800 px-2 py-0.5 rounded-full">Auto-padam 5 minit</span>
+  </div>
+
+  <!-- Senarai Mesej -->
+  <div id="chatMessages" class="h-48 overflow-y-auto p-3 space-y-2 bg-gray-50 text-xs">
+    <p class="text-center text-gray-400 text-[11px] italic">Tiada mesej lagi...</p>
+  </div>
+
+  <!-- Input Mesej -->
+  <div class="p-2 bg-white border-t border-gray-200">
+    <div class="flex space-x-2">
+      <input type="text" id="chatInput" maxlength="300" oninput="updateChatCounter()" onkeypress="if(event.key==='Enter') sendChatMessage()" class="w-full p-2 border rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Tulis mesej kepada pemandu...">
+      <button type="button" onclick="sendChatMessage()" class="bg-indigo-600 text-white px-3.5 py-2 rounded-lg text-xs font-bold hover:bg-indigo-700 transition shrink-0">
+        <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </div>
+    <div class="flex justify-between items-center mt-1 px-1">
+      <span class="text-[10px] text-gray-400">Chat akan dipadam 5 minit selepas trip selesai</span>
+      <span id="chatCharCount" class="text-[10px] font-bold text-gray-500">0/300</span>
+    </div>
+  </div>
+</div>
+<!-- ================= [CHATBOX USER TAMAT] ================= -->
+
       <!-- Order Info Summary -->
       <div class="text-xs space-y-1 text-gray-600 bg-gray-50 p-3 rounded border border-gray-100">
         <p><strong>Pick Up:</strong> <span id="summaryPickup"></span></p>
@@ -289,6 +320,101 @@
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.firestore();
+
+    // ================= [CHATBOX RTDB LOGIC - USER MULA] =================
+const rtdb = firebase.database();
+let chatListenerRef = null;
+let activeChatOrderId = null;
+
+function updateChatCounter() {
+  const input = document.getElementById('chatInput');
+  document.getElementById('chatCharCount').innerText = `${input.value.length}/300`;
+}
+
+// Panggil fungsi ini apabila pemandu sudah terima pesanan (ACCEPTED / SCHEDULED_ACCEPTED / ARRIVED / IN_PROGRESS)
+function startUserChat(orderId) {
+  if (activeChatOrderId === orderId) return;
+  stopUserChat();
+
+  activeChatOrderId = orderId;
+  document.getElementById('userChatBox').classList.remove('hidden');
+  document.getElementById('chatCleanupNotice').classList.add('hidden');
+
+  chatListenerRef = rtdb.ref(`chats/${orderId}/messages`);
+  chatListenerRef.on('value', (snapshot) => {
+    const box = document.getElementById('chatMessages');
+    const data = snapshot.val();
+
+    if (!data) {
+      box.innerHTML = `<p class="text-center text-gray-400 text-[11px] italic">Mulakan perbualan dengan pemandu...</p>`;
+      return;
+    }
+
+    let html = '';
+    Object.values(data).forEach(msg => {
+      const isMe = msg.senderRole === 'customer';
+      const timeStr = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      html += `
+        <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[80%] px-3 py-2 rounded-xl shadow-sm ${isMe ? 'bg-indigo-600 text-white rounded-br-none' : 'bg-white border border-gray-200 text-gray-800 rounded-bl-none'}">
+            <p class="break-words">${escapeHtmlChat(msg.text)}</p>
+            <span class="block text-[9px] mt-1 ${isMe ? 'text-indigo-200 text-right' : 'text-gray-400'}">${timeStr}</span>
+          </div>
+        </div>
+      `;
+    });
+
+    box.innerHTML = html;
+    box.scrollTop = box.scrollHeight;
+  });
+}
+
+function sendChatMessage() {
+  if (!activeChatOrderId || !currentUser) return;
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+
+  if (!text) return;
+  if (text.length > 300) return alert("Maksimum 300 aksara sahaja.");
+
+  rtdb.ref(`chats/${activeChatOrderId}/messages`).push({
+    senderId: currentUser.uid,
+    senderRole: 'customer',
+    text: text,
+    timestamp: Date.now()
+  });
+
+  input.value = '';
+  updateChatCounter();
+}
+
+// Auto-Cleanup 5 minit selepas COMPLETED / CANCELLED
+function scheduleChatCleanup(orderId) {
+  if (!orderId) return;
+  document.getElementById('chatCleanupNotice').classList.remove('hidden');
+
+  const completedAt = Date.now();
+  rtdb.ref(`chats/${orderId}/meta`).set({ completedAt: completedAt });
+
+  setTimeout(() => {
+    rtdb.ref(`chats/${orderId}`).remove();
+  }, 5 * 60 * 1000); // 5 minit
+}
+
+function stopUserChat() {
+  if (chatListenerRef) {
+    chatListenerRef.off();
+    chatListenerRef = null;
+  }
+  activeChatOrderId = null;
+  const box = document.getElementById('userChatBox');
+  if (box) box.classList.add('hidden');
+}
+
+function escapeHtmlChat(str) {
+  return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+// ================= [CHATBOX RTDB LOGIC - USER TAMAT] =================
 
     const GOOGLE_SHEET_WEBHOOK_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEBAPP_URL"; 
 
