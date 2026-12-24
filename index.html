@@ -19,8 +19,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-
-  <!-- [CHATBOX] Tambah Firebase Realtime Database -->
+  <!-- [CHATBOX] Firebase Realtime Database -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 
   <style>
@@ -49,15 +48,15 @@
   <div class="max-w-2xl mx-auto p-4 space-y-4">
 
     <!-- Status Bilangan Driver Online -->
-<div class="bg-white px-4 py-2.5 rounded-xl shadow flex items-center justify-between border border-indigo-100">
-  <div class="flex items-center space-x-2">
-    <span id="onlineDriverDot" class="w-2.5 h-2.5 rounded-full bg-gray-400"></span>
-    <span class="text-xs font-bold text-gray-700">Pemandu Tersedia Sekarang</span>
-  </div>
-  <span id="onlineDriverCountTxt" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-gray-100 text-gray-600">
-    Menyemak...
-  </span>
-</div>
+    <div class="bg-white px-4 py-2.5 rounded-xl shadow flex items-center justify-between border border-indigo-100">
+      <div class="flex items-center space-x-2">
+        <span id="onlineDriverDot" class="w-2.5 h-2.5 rounded-full bg-gray-400"></span>
+        <span class="text-xs font-bold text-gray-700">Pemandu Tersedia Sekarang</span>
+      </div>
+      <span id="onlineDriverCountTxt" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-gray-100 text-gray-600">
+        Menyemak...
+      </span>
+    </div>
 
     <!-- Section Map -->
     <div class="bg-white p-3 rounded-xl shadow">
@@ -93,7 +92,6 @@
               Cari
             </button>
           </div>
-          <!-- Dropdown Cadangan Lokasi Pick Up -->
           <div id="pickupSuggestions" class="hidden absolute left-0 right-0 bg-white border border-gray-200 rounded-lg shadow-xl mt-1 max-h-60 overflow-y-auto z-40 divide-y divide-gray-100"></div>
           <span id="pickupBadge" class="text-[10px] text-rose-500 mt-1 block">Taip nama lokasi, pilih dari senarai, guna GPS, atau klik peta...</span>
         </div>
@@ -107,7 +105,6 @@
               Cari
             </button>
           </div>
-          <!-- Dropdown Cadangan Lokasi Drop Off -->
           <div id="dropoffSuggestions" class="hidden absolute left-0 right-0 bg-white border border-gray-200 rounded-lg shadow-xl mt-1 max-h-60 overflow-y-auto z-40 divide-y divide-gray-100"></div>
           <span id="dropoffBadge" class="text-[10px] text-rose-500 mt-1 block">Taip nama lokasi, pilih dari senarai, atau klik peta...</span>
         </div>
@@ -152,7 +149,7 @@
         <input type="time" id="scheduledTime" class="w-full p-2 border rounded-lg text-sm">
       </div>
 
-      <!-- Female Driver Preference (Hanya Dipaparkan Untuk Pengguna Perempuan) -->
+      <!-- Female Driver Preference -->
       <div id="femaleDriverPreferenceBox" class="hidden bg-pink-50 border border-pink-200 p-3 rounded-xl">
         <label class="flex items-start space-x-2.5 cursor-pointer select-none">
           <input type="checkbox" id="preferFemaleDriver" class="mt-0.5 w-4 h-4 accent-pink-600 rounded">
@@ -213,39 +210,39 @@
           <p class="text-xs text-gray-600 mt-1"><i class="fa-solid fa-car text-indigo-500 mr-1"></i> <span id="driverCarModel" class="font-semibold">Model Kereta</span></p>
           <p class="text-xs text-gray-600"><i class="fa-solid fa-id-card text-indigo-500 mr-1"></i> Plat: <span id="driverCarPlate" class="font-bold text-gray-800 bg-yellow-300 px-1 rounded">PLAT 123</span></p>
           <p class="text-xs text-gray-600 mt-1">
-          <i class="fa-solid fa-phone text-emerald-600 mr-1"></i> 
-          <a id="driverPhoneLink" href="#" class="font-bold text-indigo-600 underline">-</a>
+            <i class="fa-solid fa-phone text-emerald-600 mr-1"></i> 
+            <a id="driverPhoneLink" href="#" class="font-bold text-indigo-600 underline">-</a>
           </p>
         </div>
       </div>
 
       <!-- ================= [CHATBOX USER MULA] ================= -->
-<div id="userChatBox" class="hidden border border-indigo-200 rounded-xl overflow-hidden bg-white shadow-sm">
-  <div class="bg-indigo-600 text-white px-3 py-2 flex justify-between items-center">
-    <span class="text-xs font-bold"><i class="fa-solid fa-comments mr-1.5"></i> Chat Dengan Pemandu</span>
-    <span id="chatCleanupNotice" class="hidden text-[10px] bg-indigo-800 px-2 py-0.5 rounded-full">Auto-padam 5 minit</span>
-  </div>
+      <div id="userChatBox" class="hidden border border-indigo-200 rounded-xl overflow-hidden bg-white shadow-sm">
+        <div class="bg-indigo-600 text-white px-3 py-2 flex justify-between items-center">
+          <span class="text-xs font-bold"><i class="fa-solid fa-comments mr-1.5"></i> Chat Dengan Pemandu</span>
+          <span id="chatCleanupNotice" class="hidden text-[10px] bg-indigo-800 px-2 py-0.5 rounded-full">Auto-padam 5 minit</span>
+        </div>
 
-  <!-- Senarai Mesej -->
-  <div id="chatMessages" class="h-48 overflow-y-auto p-3 space-y-2 bg-gray-50 text-xs">
-    <p class="text-center text-gray-400 text-[11px] italic">Tiada mesej lagi...</p>
-  </div>
+        <!-- Senarai Mesej -->
+        <div id="chatMessages" class="h-48 overflow-y-auto p-3 space-y-2 bg-gray-50 text-xs">
+          <p class="text-center text-gray-400 text-[11px] italic">Tiada mesej lagi...</p>
+        </div>
 
-  <!-- Input Mesej -->
-  <div class="p-2 bg-white border-t border-gray-200">
-    <div class="flex space-x-2">
-      <input type="text" id="chatInput" maxlength="300" oninput="updateChatCounter()" onkeypress="if(event.key==='Enter') sendChatMessage()" class="w-full p-2 border rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Tulis mesej kepada pemandu...">
-      <button type="button" onclick="sendChatMessage()" class="bg-indigo-600 text-white px-3.5 py-2 rounded-lg text-xs font-bold hover:bg-indigo-700 transition shrink-0">
-        <i class="fa-solid fa-paper-plane"></i>
-      </button>
-    </div>
-    <div class="flex justify-between items-center mt-1 px-1">
-      <span class="text-[10px] text-gray-400">Chat akan dipadam 5 minit selepas trip selesai</span>
-      <span id="chatCharCount" class="text-[10px] font-bold text-gray-500">0/300</span>
-    </div>
-  </div>
-</div>
-<!-- ================= [CHATBOX USER TAMAT] ================= -->
+        <!-- Input Mesej -->
+        <div class="p-2 bg-white border-t border-gray-200">
+          <div class="flex space-x-2">
+            <input type="text" id="chatInput" maxlength="300" oninput="updateChatCounter()" onkeypress="if(event.key==='Enter') sendChatMessage()" class="w-full p-2 border rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Tulis mesej kepada pemandu...">
+            <button type="button" onclick="sendChatMessage()" class="bg-indigo-600 text-white px-3.5 py-2 rounded-lg text-xs font-bold hover:bg-indigo-700 transition shrink-0">
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </div>
+          <div class="flex justify-between items-center mt-1 px-1">
+            <span class="text-[10px] text-gray-400">Chat akan dipadam 5 minit selepas trip selesai</span>
+            <span id="chatCharCount" class="text-[10px] font-bold text-gray-500">0/300</span>
+          </div>
+        </div>
+      </div>
+      <!-- ================= [CHATBOX USER TAMAT] ================= -->
 
       <!-- Order Info Summary -->
       <div class="text-xs space-y-1 text-gray-600 bg-gray-50 p-3 rounded border border-gray-100">
@@ -287,7 +284,7 @@
         <label class="text-xs font-bold text-gray-700">Umur</label>
         <input type="number" id="regAge" class="w-full p-2 border rounded-lg bg-gray-50 mt-1" placeholder="Contoh: 21">
       </div>
-       <div>
+      <div>
         <label class="text-xs font-bold text-gray-700">Phone Number</label>
         <input type="tel" id="regPhone" class="w-full p-2 border rounded-lg bg-gray-50 mt-1" placeholder="Contoh: +601987654321">
       </div>
@@ -322,111 +319,104 @@
     const db = firebase.firestore();
 
     // ================= [CHATBOX RTDB LOGIC - USER MULA] =================
-const rtdb = firebase.database();
-let chatListenerRef = null;
-let activeChatOrderId = null;
+    const rtdb = firebase.database();
+    let chatListenerRef = null;
+    let activeChatOrderId = null;
 
-function updateChatCounter() {
-  const input = document.getElementById('chatInput');
-  document.getElementById('chatCharCount').innerText = `${input.value.length}/300`;
-}
-
-// Panggil fungsi ini apabila pemandu sudah terima pesanan (ACCEPTED / SCHEDULED_ACCEPTED / ARRIVED / IN_PROGRESS)
-function startUserChat(orderId) {
-  if (activeChatOrderId === orderId) return;
-  stopUserChat();
-
-  activeChatOrderId = orderId;
-  document.getElementById('userChatBox').classList.remove('hidden');
-  document.getElementById('chatCleanupNotice').classList.add('hidden');
-
-  chatListenerRef = rtdb.ref(`chats/${orderId}/messages`);
-  chatListenerRef.on('value', (snapshot) => {
-    const box = document.getElementById('chatMessages');
-    const data = snapshot.val();
-
-    if (!data) {
-      box.innerHTML = `<p class="text-center text-gray-400 text-[11px] italic">Mulakan perbualan dengan pemandu...</p>`;
-      return;
+    function updateChatCounter() {
+      const input = document.getElementById('chatInput');
+      document.getElementById('chatCharCount').innerText = `${input.value.length}/300`;
     }
 
-    let html = '';
-    Object.values(data).forEach(msg => {
-      const isMe = msg.senderRole === 'customer';
-      const timeStr = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      html += `
-        <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
-          <div class="max-w-[80%] px-3 py-2 rounded-xl shadow-sm ${isMe ? 'bg-indigo-600 text-white rounded-br-none' : 'bg-white border border-gray-200 text-gray-800 rounded-bl-none'}">
-            <p class="break-words">${escapeHtmlChat(msg.text)}</p>
-            <span class="block text-[9px] mt-1 ${isMe ? 'text-indigo-200 text-right' : 'text-gray-400'}">${timeStr}</span>
-          </div>
-        </div>
-      `;
-    });
+    function startUserChat(orderId) {
+      if (activeChatOrderId === orderId) return;
+      stopUserChat();
 
-    box.innerHTML = html;
-    box.scrollTop = box.scrollHeight;
-  });
-}
+      activeChatOrderId = orderId;
+      document.getElementById('userChatBox').classList.remove('hidden');
+      document.getElementById('chatCleanupNotice').classList.add('hidden');
 
-function sendChatMessage() {
-  if (!activeChatOrderId || !currentUser) return;
-  const input = document.getElementById('chatInput');
-  const text = input.value.trim();
+      chatListenerRef = rtdb.ref(`chats/${orderId}/messages`);
+      chatListenerRef.on('value', (snapshot) => {
+        const box = document.getElementById('chatMessages');
+        const data = snapshot.val();
 
-  if (!text) return;
-  if (text.length > 300) return alert("Maksimum 300 aksara sahaja.");
+        if (!data) {
+          box.innerHTML = `<p class="text-center text-gray-400 text-[11px] italic">Mulakan perbualan dengan pemandu...</p>`;
+          return;
+        }
 
-  rtdb.ref(`chats/${activeChatOrderId}/messages`).push({
-    senderId: currentUser.uid,
-    senderRole: 'customer',
-    text: text,
-    timestamp: Date.now()
-  });
+        let html = '';
+        Object.values(data).forEach(msg => {
+          const isMe = msg.senderRole === 'customer';
+          const timeStr = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          html += `
+            <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[80%] px-3 py-2 rounded-xl shadow-sm ${isMe ? 'bg-indigo-600 text-white rounded-br-none' : 'bg-white border border-gray-200 text-gray-800 rounded-bl-none'}">
+                <p class="break-words">${escapeHtmlChat(msg.text)}</p>
+                <span class="block text-[9px] mt-1 ${isMe ? 'text-indigo-200 text-right' : 'text-gray-400'}">${timeStr}</span>
+              </div>
+            </div>
+          `;
+        });
 
-  input.value = '';
-  updateChatCounter();
-}
+        box.innerHTML = html;
+        box.scrollTop = box.scrollHeight;
+      });
+    }
 
-// Auto-Cleanup 5 minit selepas COMPLETED / CANCELLED
-function scheduleChatCleanup(orderId) {
-  if (!orderId) return;
-  document.getElementById('chatCleanupNotice').classList.remove('hidden');
+    function sendChatMessage() {
+      if (!activeChatOrderId || !currentUser) return;
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
 
-  const completedAt = Date.now();
-  rtdb.ref(`chats/${orderId}/meta`).set({ completedAt: completedAt });
+      if (!text) return;
+      if (text.length > 300) return alert("Maksimum 300 aksara sahaja.");
 
-  setTimeout(() => {
-    rtdb.ref(`chats/${orderId}`).remove();
-  }, 5 * 60 * 1000); // 5 minit
-}
+      rtdb.ref(`chats/${activeChatOrderId}/messages`).push({
+        senderId: currentUser.uid,
+        senderRole: 'customer',
+        text: text,
+        timestamp: Date.now()
+      });
 
-function stopUserChat() {
-  if (chatListenerRef) {
-    chatListenerRef.off();
-    chatListenerRef = null;
-  }
-  activeChatOrderId = null;
-  const box = document.getElementById('userChatBox');
-  if (box) box.classList.add('hidden');
-}
+      input.value = '';
+      updateChatCounter();
+    }
 
-function escapeHtmlChat(str) {
-  return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-// ================= [CHATBOX RTDB LOGIC - USER TAMAT] =================
+    function scheduleChatCleanup(orderId) {
+      if (!orderId) return;
+      document.getElementById('chatCleanupNotice').classList.remove('hidden');
+
+      rtdb.ref(`chats/${orderId}/meta`).set({ completedAt: Date.now() });
+
+      setTimeout(() => {
+        rtdb.ref(`chats/${orderId}`).remove();
+      }, 5 * 60 * 1000); // 5 minit
+    }
+
+    function stopUserChat() {
+      if (chatListenerRef) {
+        chatListenerRef.off();
+        chatListenerRef = null;
+      }
+      activeChatOrderId = null;
+      const box = document.getElementById('userChatBox');
+      if (box) box.classList.add('hidden');
+    }
+
+    function escapeHtmlChat(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+    // ================= [CHATBOX RTDB LOGIC - USER TAMAT] =================
 
     const GOOGLE_SHEET_WEBHOOK_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEBAPP_URL"; 
 
     // -----------------------------------------------------------------
-    // PRESET LOKASI: UKM, BANGI, KAJANG, SOUTHVILLE, SEPANG, TBS,
-    // ALAM SARI, BANDAR SERI PUTRA, UPM & LOKASI FAMOUS LAIN
+    // PRESET LOKASI
     // -----------------------------------------------------------------
-const PRESET_LOCATIONS = [
-      // ==========================================
-      // 1. UKM (KOLEJ, FAKULTI, INSTITUT & KEMUDAHAN)
-      // ==========================================
-      // Kolej Kediaman
+    const PRESET_LOCATIONS = [
+      // 1. UKM
       { title: "Kolej Pendeta Za'ba (KPZ), UKM", subtitle: "Lingkungan 2, UKM Bangi", lat: 2.9189, lng: 101.7717, keywords: "kpz pendeta zaba kolej ukm" },
       { title: "Kolej Keris Mas (KKM), UKM", subtitle: "Lingkungan 2, UKM Bangi", lat: 2.9182, lng: 101.7802, keywords: "kkm keris mas kolej ukm" },
       { title: "Kolej Ibu Zain (KIZ), UKM", subtitle: "Lingkungan 2, UKM Bangi", lat: 2.9218, lng: 101.7758, keywords: "kiz ibu zain kolej ukm" },
@@ -439,8 +429,6 @@ const PRESET_LOCATIONS = [
       { title: "Kolej Tun Hussein Onn (KTHO), UKM", subtitle: "Lingkungan 1, UKM Bangi", lat: 2.9301, lng: 101.7812, keywords: "ktho tun hussein onn kolej ukm" },
       { title: "Kolej Tun Dr. Ismail (KTDI), UKM", subtitle: "Kampus Cheras / HCTM, Kuala Lumpur", lat: 3.1035, lng: 101.7250, keywords: "ktdi tun dr ismail kolej ukm cheras" },
       { title: "Kolej Tun Syed Nasir (KTSN), UKM", subtitle: "Kampus Kuala Lumpur (Jalan Temerloh)", lat: 3.1645, lng: 101.7062, keywords: "ktsn tun syed nasir kolej ukm kl" },
-
-      // Fakulti & Pusat Pengajian
       { title: "Fakulti Teknologi & Sains Maklumat (FTSM), UKM", subtitle: "Lingkungan 2, UKM Bangi", lat: 2.9182, lng: 101.7712, keywords: "ftsm fsktm komputer teknologi maklumat ukm" },
       { title: "Fakulti Kejuruteraan & Alam Bina (FKAB), UKM", subtitle: "Lingkungan 2, UKM Bangi", lat: 2.9209, lng: 101.7715, keywords: "fkab kejuruteraan alam bina ukm" },
       { title: "Fakulti Sains & Teknologi (FST), UKM", subtitle: "Lingkungan 1, UKM Bangi", lat: 2.9254, lng: 101.7768, keywords: "fst sains teknologi ukm" },
@@ -452,8 +440,6 @@ const PRESET_LOCATIONS = [
       { title: "UKMShape (Pusat Pembentukan Pendidikan Lanjutan)", subtitle: "UKM Bangi", lat: 2.9248, lng: 101.7745, keywords: "ukmshape pkp ukm" },
       { title: "Fakulti Perubatan (FPER) & HCTM", subtitle: "Bandar Tun Razak, Cheras, KL", lat: 3.1008, lng: 101.7259, keywords: "fper hctm hukm hospital ukm cheras" },
       { title: "Fakulti Farmasi / Pergigian / Sains Kesihatan", subtitle: "Kampus Kuala Lumpur (Jalan Raja Muda)", lat: 3.1688, lng: 101.7011, keywords: "ffar fpg fsk farmasi pergigian sains kesihatan ukm kl" },
-
-      // Institut, Bangunan Utama & Kemudahan Kampus
       { title: "Pintu Utama UKM / DECTAR", subtitle: "Persiaran Universiti, UKM Bangi", lat: 2.9304, lng: 101.7774, keywords: "dectar pintu utama canselori ukm" },
       { title: "Perpustakaan Tun Seri Lanang (PTSL), UKM", subtitle: "Lingkungan 1, UKM Bangi", lat: 2.9281, lng: 101.7787, keywords: "ptsl perpustakaan library ukm" },
       { title: "Perpustakaan Undang-Undang, UKM", subtitle: "Lingkungan 2, UKM Bangi", lat: 2.9165, lng: 101.7725, keywords: "perpustakaan undang law library ukm" },
@@ -466,9 +452,7 @@ const PRESET_LOCATIONS = [
       { title: "Institut ATMA / KITA / Islam Hadhari", subtitle: "Lingkungan 1, UKM Bangi", lat: 2.9265, lng: 101.7765, keywords: "atma kita hadhari institut ukm" },
       { title: "Stesen KTM UKM", subtitle: "Jalan Reko / Bangi, Selangor", lat: 2.9396, lng: 101.7888, keywords: "ktm ukm komuter" },
 
-      // ==========================================
       // 2. SUNGAI TANGKAS, PUNCAK HIJAUAN, ALAM SARI & KAJANG 2
-      // ==========================================
       { title: "Puncak Hijauan Condominium", subtitle: "Sungai Tangkas / Kajang, Selangor", lat: 2.9438, lng: 101.7875, keywords: "puncak hijauan sungai tangkas kajang" },
       { title: "Hijauan Heights", subtitle: "Sungai Tangkas / Kajang, Selangor", lat: 2.9465, lng: 101.7920, keywords: "hijauan heights hijauan height bangi kajang" },
       { title: "Vista Hijauan", subtitle: "Sungai Tangkas / Kajang, Selangor", lat: 2.9422, lng: 101.7858, keywords: "vista hijauan sungai tangkas kajang" },
@@ -482,9 +466,7 @@ const PRESET_LOCATIONS = [
       { title: "MIRAI Residences @ Kajang 2", subtitle: "Kajang 2, Kajang, Selangor", lat: 2.9612, lng: 101.7938, keywords: "mirai residences kajang 2" },
       { title: "Restoran Faris Maju / NKE Sungai Tangkas", subtitle: "Sungai Tangkas / Jalan Reko, Kajang", lat: 2.9425, lng: 101.7885, keywords: "faris maju nke mamak sungai tangkas" },
 
-      // ==========================================
       // 3. BANDAR KAJANG, JALAN REKO & MKH
-      // ==========================================
       { title: "Hentian Kajang (Jalan Reko)", subtitle: "Terminal Bas & Pejabat Kerajaan, Kajang", lat: 2.9619, lng: 101.7916, keywords: "hentian kajang jalan reko bas kwsp jpn imigresen" },
       { title: "Reko Sentral", subtitle: "Jalan Reko, Kajang, Selangor", lat: 2.9655, lng: 101.7902, keywords: "reko sentral jalan reko kajang" },
       { title: "Stesen KTM & MRT Kajang", subtitle: "Jalan Bukit, Kajang", lat: 2.9830, lng: 101.7905, keywords: "ktm kajang mrt kajang" },
@@ -496,9 +478,7 @@ const PRESET_LOCATIONS = [
       { title: "Hospital Kajang", subtitle: "Jalan Semenyih, Kajang", lat: 2.9935, lng: 101.7928, keywords: "hospital kajang" },
       { title: "KPJ Kajang Specialist Hospital", subtitle: "Jalan Cheras, Kajang", lat: 3.0012, lng: 101.7862, keywords: "kpj kajang specialist" },
 
-      // ==========================================
       // 4. BANDAR BARU BANGI (SEKSYEN 1 - 15)
-      // ==========================================
       { title: "Bangi Golf Resort (Seksyen 1)", subtitle: "Seksyen 1, Bandar Baru Bangi", lat: 2.9565, lng: 101.7632, keywords: "bangi golf resort seksyen 1" },
       { title: "Seksyen 3, Bandar Baru Bangi", subtitle: "Bandar Baru Bangi, Selangor", lat: 2.9442, lng: 101.7725, keywords: "seksyen 3 bangi" },
       { title: "Seksyen 4, Bandar Baru Bangi", subtitle: "Bandar Baru Bangi, Selangor", lat: 2.9525, lng: 101.7735, keywords: "seksyen 4 bangi" },
@@ -513,9 +493,7 @@ const PRESET_LOCATIONS = [
       { title: "Hospital Pakar An-Nur", subtitle: "Seksyen 15, Bandar Baru Bangi", lat: 2.9342, lng: 101.7648, keywords: "hospital an nur annur bangi seksyen 15" },
       { title: "Bangi Avenue & Bangi Wonderland", subtitle: "Bangi Lama / Bukit Mahkota", lat: 2.8935, lng: 101.7928, keywords: "bangi avenue adelia bangi wonderland" },
 
-      // ==========================================
-      // 5. MASJID & SURAU UTAMA (BANGI & KAJANG)
-      // ==========================================
+      // 5. MASJID & SURAU UTAMA
       { title: "Masjid Al-Hasanah", subtitle: "Seksyen 9, Bandar Baru Bangi", lat: 2.9589, lng: 101.7528, keywords: "masjid al hasanah al-hasanah bangi seksyen 9" },
       { title: "Masjid Al-Umm", subtitle: "Seksyen 1, Bandar Baru Bangi", lat: 2.9440, lng: 101.7709, keywords: "masjid al umm al-umm seksyen 1 bangi" },
       { title: "Masjid Teras Jernang", subtitle: "Kampung Teras Jernang, Bangi", lat: 2.9258, lng: 101.7584, keywords: "masjid teras jernang bangi" },
@@ -529,9 +507,7 @@ const PRESET_LOCATIONS = [
       { title: "Surau Bangi Perdana (Seksyen 3)", subtitle: "Seksyen 3, Bandar Baru Bangi", lat: 2.9469, lng: 101.7810, keywords: "surau bangi perdana seksyen 3" },
       { title: "Surau Al-Kauthar (Seksyen 4)", subtitle: "Seksyen 4, Bandar Baru Bangi", lat: 2.9579, lng: 101.7745, keywords: "surau al kauthar seksyen 4 bangi" },
 
-      // ==========================================
-      // 6. BANK & HAB ATM UTAMA (BANGI & KAJANG)
-      // ==========================================
+      // 6. BANK & HAB ATM UTAMA
       { title: "RHB Bank Bandar Baru Bangi", subtitle: "Seksyen 9, Bandar Baru Bangi", lat: 2.9593, lng: 101.7550, keywords: "rhb bank atm seksyen 9 bangi" },
       { title: "Maybank Bandar Baru Bangi", subtitle: "Seksyen 9, Bandar Baru Bangi", lat: 2.9602, lng: 101.7545, keywords: "maybank atm cdm seksyen 9 bangi" },
       { title: "CIMB Bank Bandar Baru Bangi", subtitle: "Seksyen 8 / Seksyen 9, Bandar Baru Bangi", lat: 2.9612, lng: 101.7562, keywords: "cimb bank atm seksyen 8 9 bangi" },
@@ -539,9 +515,7 @@ const PRESET_LOCATIONS = [
       { title: "Bank Rakyat Bandar Baru Bangi", subtitle: "Seksyen 9, Bandar Baru Bangi", lat: 2.9608, lng: 101.7552, keywords: "bank rakyat atm seksyen 9 bangi" },
       { title: "Maybank & CIMB Pekan Kajang", subtitle: "Pusat Bandar Kajang, Selangor", lat: 2.9918, lng: 101.7872, keywords: "maybank cimb public bank rhb atm bandar kajang" },
 
-      // ==========================================
-      // 7. SOUTHVILLE, BANDAR SERI PUTRA, NILAI & USIM
-      // ==========================================
+      // 7. SOUTHVILLE, BSP, NILAI & USIM
       { title: "Southville City", subtitle: "Bangi / Dengkil, Selangor", lat: 2.9056, lng: 101.7478, keywords: "southville city bangi dengkil" },
       { title: "Savanna Boulevard Shops @ Southville", subtitle: "Southville City, Bangi", lat: 2.9068, lng: 101.7622, keywords: "savanna boulevard executive suites southville" },
       { title: "Bandar Seri Putra (BSP)", subtitle: "Bangi, Selangor", lat: 2.8935, lng: 101.7978, keywords: "bandar seri putra bsp bangi" },
@@ -551,9 +525,7 @@ const PRESET_LOCATIONS = [
       { title: "Bandar Baru Nilai / AEON Mall Nilai", subtitle: "Nilai, Negeri Sembilan", lat: 2.8152, lng: 101.7955, keywords: "bandar baru nilai aeon mesamall" },
       { title: "Stesen KTM Nilai", subtitle: "Pekan Nilai, Negeri Sembilan", lat: 2.8018, lng: 101.7995, keywords: "ktm nilai komuter" },
 
-      // ==========================================
-      // 8. TBS, SERDANG (UPM), PUTRAJAYA, SEPANG & KLIA
-      // ==========================================
+      // 8. TBS, SERDANG, PUTRAJAYA, SEPANG & KLIA
       { title: "TBS (Terminal Bersepadu Selatan)", subtitle: "Bandar Tasik Selatan, Kuala Lumpur", lat: 3.0764, lng: 101.7107, keywords: "tbs terminal bersepadu selatan bts" },
       { title: "Stesen LRT / KTM / ERL Bandar Tasik Selatan", subtitle: "Bandar Tasik Selatan, Kuala Lumpur", lat: 3.0761, lng: 101.7114, keywords: "bts tasik selatan erl ktm lrt" },
       { title: "Universiti Putra Malaysia (UPM)", subtitle: "Serdang, Selangor", lat: 3.0085, lng: 101.7066, keywords: "upm universiti putra malaysia serdang" },
@@ -595,6 +567,8 @@ const PRESET_LOCATIONS = [
     // INIT LEAFLET MAP & AUTO LOGOUT
     // -----------------------------------------------------------------
     window.onload = function() {
+      listenOnlineDrivers(); // Aktifkan paparan bilangan driver online
+
       map = L.map('map').setView([UKM_CENTER.lat, UKM_CENTER.lng], 13);
       
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -634,27 +608,27 @@ const PRESET_LOCATIONS = [
     };
 
     function listenOnlineDrivers() {
-  db.collection('users')
-    .where('role', '==', 'driver')
-    .where('isOnline', '==', true)
-    .onSnapshot(snapshot => {
-      const count = snapshot.size;
-      const dot = document.getElementById('onlineDriverDot');
-      const txt = document.getElementById('onlineDriverCountTxt');
+      db.collection('users')
+        .where('role', '==', 'driver')
+        .where('isOnline', '==', true)
+        .onSnapshot(snapshot => {
+          const count = snapshot.size;
+          const dot = document.getElementById('onlineDriverDot');
+          const txt = document.getElementById('onlineDriverCountTxt');
 
-      if (count > 0) {
-        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
-        txt.className = "text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700";
-        txt.innerText = `${count} Driver Online`;
-      } else {
-        dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
-        txt.className = "text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700";
-        txt.innerText = `Tiada Driver Online`;
-      }
-    }, err => {
-      console.error("Ralat kira driver online:", err);
-    });
-}
+          if (count > 0) {
+            dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+            txt.className = "text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700";
+            txt.innerText = `${count} Driver Online`;
+          } else {
+            dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
+            txt.className = "text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700";
+            txt.innerText = `Tiada Driver Online`;
+          }
+        }, err => {
+          console.error("Ralat kira driver online:", err);
+        });
+    }
 
     function setMapTapMode(mode) {
       activeTapMode = mode;
@@ -861,7 +835,7 @@ const PRESET_LOCATIONS = [
     }
 
     // -----------------------------------------------------------------
-    // FORMULA KIRAAN TAMBANG & BUNDAR HARGA (TIADA SEN)
+    // FORMULA KIRAAN TAMBANG
     // -----------------------------------------------------------------
     function calculateDistance(lat1, lon1, lat2, lon2) {
       const R = 6371; 
@@ -975,7 +949,6 @@ const PRESET_LOCATIONS = [
       }
     });
 
-    // Papar kotak pilihan "Nak Driver Perempuan" jika user ialah Perempuan
     function updateFemalePreferenceVisibility() {
       const box = document.getElementById('femaleDriverPreferenceBox');
       const checkbox = document.getElementById('preferFemaleDriver');
@@ -1038,8 +1011,6 @@ const PRESET_LOCATIONS = [
       const distFromUKM = calculateDistance(UKM_CENTER.lat, UKM_CENTER.lng, dropoffCoords.lat, dropoffCoords.lng);
       const isOutUkm = distFromUKM > MAX_UKM_RADIUS_KM;
       const paxCount = parseInt(document.getElementById('passengerCount').value);
-
-      // Semak sama ada pengguna perempuan menanda pilihan driver perempuan
       const preferFemale = (currentUserGender === 'Perempuan') && document.getElementById('preferFemaleDriver').checked;
 
       const orderData = {
@@ -1138,6 +1109,7 @@ const PRESET_LOCATIONS = [
         badge.innerText = data.status === 'SCHEDULED_ACCEPTED' ? 'BERJADUAL DITERIMA' : data.status;
 
         if (data.status === 'SCHEDULED_ACCEPTED' || data.status === 'ACCEPTED') {
+          startUserChat(docId); // [CHATBOX] Aktifkan chatbox
           clearInterval(searchTimer);
           document.getElementById('searchTimerMsg').classList.add('hidden');
           document.getElementById('expandRangeBtn').classList.add('hidden');
@@ -1156,7 +1128,6 @@ const PRESET_LOCATIONS = [
             phoneEl.removeAttribute('href');
           }
           document.getElementById('reportDriverBtn').classList.remove('hidden');
-
           document.getElementById('summaryPrice').innerText = `${Math.ceil(data.finalPrice)}`;
 
           if (data.status === 'SCHEDULED_ACCEPTED') {
@@ -1174,14 +1145,18 @@ const PRESET_LOCATIONS = [
           }
 
         } else if (data.status === 'ARRIVED') {
+          startUserChat(docId); // [CHATBOX] Pastikan kekal aktif
           showUIMessage('<i class="fa-solid fa-bullhorn mr-2"></i> <strong>Pemandu telah tiba di lokasi anda!</strong> Sila bersedia.', 'warning');
         } else if (data.status === 'IN_PROGRESS') {
+          startUserChat(docId); // [CHATBOX] Pastikan kekal aktif
           showUIMessage('<i class="fa-solid fa-truck-fast mr-2"></i> Perjalanan sedang berlangsung...', 'info');
         } else if (data.status === 'COMPLETED') {
+          scheduleChatCleanup(docId); // [CHATBOX] Auto-padam selepas 5 minit
           showUIMessage('<i class="fa-solid fa-flag-checkered mr-2"></i> Perjalanan selesai! Terima kasih menggunakan MyRide.', 'success');
           syncToGoogleSheet(data);
           setTimeout(() => { resetOrderUI(); }, 4000);
         } else if (data.status === 'CANCELLED') {
+          scheduleChatCleanup(docId); // [CHATBOX] Auto-padam selepas 5 minit
           showUIMessage('<i class="fa-solid fa-ban mr-2"></i> Pesanan dibatalkan.', 'error');
           syncToGoogleSheet(data);
           setTimeout(() => { resetOrderUI(); }, 4000);
@@ -1207,6 +1182,7 @@ const PRESET_LOCATIONS = [
     }
 
     function resetOrderUI() {
+      stopUserChat(); // [CHATBOX] Tutup dan reset chatbox
       if (orderListener) orderListener();
       currentOrderDocId = null;
       
