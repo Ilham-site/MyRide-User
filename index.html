@@ -347,21 +347,27 @@
         }
 
         let html = '';
-        Object.values(data).forEach(msg => {
-          const isMe = msg.senderRole === 'customer';
-          const timeStr = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          html += `
-            <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
-              <div class="max-w-[80%] px-3 py-2 rounded-xl shadow-sm ${isMe ? 'bg-indigo-600 text-white rounded-br-none' : 'bg-white border border-gray-200 text-gray-800 rounded-bl-none'}">
-                <p class="break-words">${escapeHtmlChat(msg.text)}</p>
-                <span class="block text-[9px] mt-1 ${isMe ? 'text-indigo-200 text-right' : 'text-gray-400'}">${timeStr}</span>
+        Object.values(data)
+          .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0))
+          .forEach(msg => {
+            const isMe = msg.senderRole === 'customer';
+            const timeStr = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            html += `
+              <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-[80%] px-3 py-2 rounded-xl shadow-sm ${isMe ? 'bg-indigo-600 text-white rounded-br-none' : 'bg-white border border-gray-200 text-gray-800 rounded-bl-none'}">
+                  <p class="break-words">${escapeHtmlChat(msg.text)}</p>
+                  <span class="block text-[9px] mt-1 ${isMe ? 'text-indigo-200 text-right' : 'text-gray-400'}">${timeStr}</span>
+                </div>
               </div>
-            </div>
-          `;
-        });
+            `;
+          });
 
         box.innerHTML = html;
         box.scrollTop = box.scrollHeight;
+      }, (error) => {
+        console.error("Ralat baca chat:", error);
+        document.getElementById('chatMessages').innerHTML =
+          `<p class="text-center text-rose-600 text-[11px] font-bold">Gagal baca chat: ${escapeHtmlChat(error.message)}</p>`;
       });
     }
 
@@ -378,10 +384,13 @@
         senderRole: 'customer',
         text: text,
         timestamp: Date.now()
+      }).then(() => {
+        input.value = '';
+        updateChatCounter();
+      }).catch((error) => {
+        console.error("Ralat hantar chat:", error);
+        alert("Gagal hantar mesej: " + error.message);
       });
-
-      input.value = '';
-      updateChatCounter();
     }
 
     function scheduleChatCleanup(orderId) {
@@ -412,87 +421,88 @@
 
     const GOOGLE_SHEET_WEBHOOK_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEBAPP_URL"; 
 
-  // ================= [NOTIFIKASI BUNYI + VIBRATE + POPUP MULA] =================
-let notifyAudioCtx = null;
-let lastNotifiedStatus = null;
+    // ================= [NOTIFIKASI BUNYI + VIBRATE + POPUP MULA] =================
+    let notifyAudioCtx = null;
+    let lastNotifiedStatus = null;
 
-// WAJIB dipanggil semasa user klik butang (tanpa await) supaya browser izinkan bunyi & noti
-function prepareNotifications() {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (AudioCtx) {
-      if (!notifyAudioCtx) notifyAudioCtx = new AudioCtx();
-      if (notifyAudioCtx.state === 'suspended') {
-        notifyAudioCtx.resume();
+    // WAJIB dipanggil semasa user klik butang (tanpa await) supaya browser izinkan bunyi & noti
+    function prepareNotifications() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          if (!notifyAudioCtx) notifyAudioCtx = new AudioCtx();
+          if (notifyAudioCtx.state === 'suspended') {
+            notifyAudioCtx.resume();
+          }
+        }
+      } catch (e) {}
+
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
       }
     }
-  } catch (e) {}
 
-  if ('Notification' in window && Notification.permission === 'default') {
-    Notification.requestPermission().catch(() => {});
-  }
-}
+    // Bunyi "ting-tong" guna Web Audio API (tak perlu upload fail MP3)
+    function playNotiSound(isUrgent = false) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!notifyAudioCtx) notifyAudioCtx = new AudioCtx();
+        if (notifyAudioCtx.state === 'suspended') notifyAudioCtx.resume();
 
-// Bunyi "ting-tong" guna Web Audio API (tak perlu upload fail MP3)
-function playNotiSound(isUrgent = false) {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    if (!notifyAudioCtx) notifyAudioCtx = new AudioCtx();
-    if (notifyAudioCtx.state === 'suspended') notifyAudioCtx.resume();
+        const now = notifyAudioCtx.currentTime;
+        // Nada biasa (Accept) vs nada lebih jelas (Dah Sampai)
+        const notes = isUrgent ? [880, 1174, 880, 1174] : [587, 880];
 
-    const now = notifyAudioCtx.currentTime;
-    // Nada biasa (Accept) vs nada lebih jelas (Dah Sampai)
-    const notes = isUrgent ? [880, 1174, 880, 1174] : [587, 880];
+        notes.forEach((freq, i) => {
+          const osc = notifyAudioCtx.createOscillator();
+          const gain = notifyAudioCtx.createGain();
 
-    notes.forEach((freq, i) => {
-      const osc = notifyAudioCtx.createOscillator();
-      const gain = notifyAudioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.16);
 
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + i * 0.16);
+          gain.gain.setValueAtTime(0.25, now + i * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.16 + 0.25);
 
-      gain.gain.setValueAtTime(0.25, now + i * 0.16);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.16 + 0.25);
+          osc.connect(gain);
+          gain.connect(notifyAudioCtx.destination);
 
-      osc.connect(gain);
-      gain.connect(notifyAudioCtx.destination);
-
-      osc.start(now + i * 0.16);
-      osc.stop(now + i * 0.16 + 0.26);
-    });
-  } catch (e) {
-    console.log("Bunyi disekat pelayar:", e);
-  }
-}
-
-// Getar (berfungsi di Android; iOS Safari tidak menyokong navigator.vibrate)
-function triggerVibrate(isUrgent = false) {
-  if ('vibrate' in navigator) {
-    navigator.vibrate(isUrgent ? [300, 150, 300, 150, 400] : [200, 100, 200]);
-  }
-}
-
-// Gabung bunyi + getar + popup banner sistem
-function notifyCustomer(title, body, isUrgent = false) {
-  playNotiSound(isUrgent);
-  triggerVibrate(isUrgent);
-
-  if ('Notification' in window && Notification.permission === 'granted') {
-    try {
-      new Notification(title, { body: body, tag: 'myride-status' });
-    } catch (e) {
-      // Chrome di Android wajibkan Service Worker untuk popup Notification
-      if (navigator.serviceWorker) {
-        navigator.serviceWorker.getRegistration().then(reg => {
-          if (reg) reg.showNotification(title, { body: body, tag: 'myride-status' });
-        }).catch(() => {});
+          osc.start(now + i * 0.16);
+          osc.stop(now + i * 0.16 + 0.26);
+        });
+      } catch (e) {
+        console.log("Bunyi disekat pelayar:", e);
       }
     }
-  }
-}
-// ================= [NOTIFIKASI BUNYI + VIBRATE + POPUP TAMAT] =================
-    
+
+    // Getar (berfungsi di Android; iOS Safari tidak menyokong navigator.vibrate)
+    function triggerVibrate(isUrgent = false) {
+      if ('vibrate' in navigator) {
+        navigator.vibrate(isUrgent ? [300, 150, 300, 150, 400] : [200, 100, 200]);
+      }
+    }
+
+    // Gabung bunyi + getar + popup banner sistem
+    function notifyCustomer(title, body, isUrgent = false) {
+      playNotiSound(isUrgent);
+      triggerVibrate(isUrgent);
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        const tag = isUrgent ? 'myride-arrived' : 'myride-status';
+        try {
+          new Notification(title, { body: body, tag: tag });
+        } catch (e) {
+          // Chrome di Android wajibkan Service Worker untuk popup Notification
+          if (navigator.serviceWorker) {
+            navigator.serviceWorker.getRegistration().then(reg => {
+              if (reg) reg.showNotification(title, { body: body, tag: tag });
+            }).catch(() => {});
+          }
+        }
+      }
+    }
+    // ================= [NOTIFIKASI BUNYI + VIBRATE + POPUP TAMAT] =================
+
     // -----------------------------------------------------------------
     // PRESET LOKASI
     // -----------------------------------------------------------------
@@ -630,6 +640,8 @@ function notifyCustomer(title, body, isUrgent = false) {
     let currentUserGender = "";
     let currentOrderDocId = null;
     let orderListener = null;
+    let onlineDriversUnsub = null;
+    let onlineDriversFailed = false;
     let searchTimer = null;
     let timerSeconds = 60;
 
@@ -689,13 +701,18 @@ function notifyCustomer(title, body, isUrgent = false) {
     };
 
     function listenOnlineDrivers() {
-      db.collection('users')
+      if (onlineDriversUnsub) onlineDriversUnsub();
+      onlineDriversFailed = false;
+
+      const dot = document.getElementById('onlineDriverDot');
+      const txt = document.getElementById('onlineDriverCountTxt');
+
+      onlineDriversUnsub = db.collection('users')
         .where('role', '==', 'driver')
         .where('isOnline', '==', true)
         .onSnapshot(snapshot => {
+          onlineDriversFailed = false;
           const count = snapshot.size;
-          const dot = document.getElementById('onlineDriverDot');
-          const txt = document.getElementById('onlineDriverCountTxt');
 
           if (count > 0) {
             dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
@@ -707,7 +724,11 @@ function notifyCustomer(title, body, isUrgent = false) {
             txt.innerText = `Tiada Driver Online`;
           }
         }, err => {
+          onlineDriversFailed = true;
           console.error("Ralat kira driver online:", err);
+          dot.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
+          txt.className = "text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+          txt.innerText = currentUser ? "Ralat semak driver" : "Log masuk untuk lihat";
         });
     }
 
@@ -1013,6 +1034,10 @@ function notifyCustomer(title, body, isUrgent = false) {
         currentUser = user;
         localStorage.setItem('myride_login_time', Date.now());
         updateUIOnLogin();
+
+        if (!onlineDriversUnsub || onlineDriversFailed) {
+          listenOnlineDrivers();
+        }
         
         const userDoc = await db.collection('users').doc(user.uid).get();
         if (!userDoc.exists || !userDoc.data().age || !userDoc.data().gender) {
@@ -1157,7 +1182,9 @@ function notifyCustomer(title, body, isUrgent = false) {
     }
 
     function startSearchTimer() {
+      if (searchTimer) clearInterval(searchTimer);
       timerSeconds = 60;
+      document.getElementById('timerSec').innerText = timerSeconds;
       document.getElementById('expandRangeBtn').classList.add('hidden');
       document.getElementById('searchTimerMsg').classList.remove('hidden');
 
@@ -1235,43 +1262,50 @@ function notifyCustomer(title, body, isUrgent = false) {
           startUserChat(docId); // [CHATBOX] Pastikan kekal aktif
           showUIMessage('<i class="fa-solid fa-truck-fast mr-2"></i> Perjalanan sedang berlangsung...', 'info');
         } else if (data.status === 'COMPLETED') {
+          clearInterval(searchTimer);
           scheduleChatCleanup(docId); // [CHATBOX] Auto-padam selepas 5 minit
           showUIMessage('<i class="fa-solid fa-flag-checkered mr-2"></i> Perjalanan selesai! Terima kasih menggunakan MyRide.', 'success');
           syncToGoogleSheet(data);
           setTimeout(() => { resetOrderUI(); }, 4000);
         } else if (data.status === 'CANCELLED') {
+          clearInterval(searchTimer);
           scheduleChatCleanup(docId); // [CHATBOX] Auto-padam selepas 5 minit
           showUIMessage('<i class="fa-solid fa-ban mr-2"></i> Pesanan dibatalkan.', 'error');
           syncToGoogleSheet(data);
           setTimeout(() => { resetOrderUI(); }, 4000);
         }
-      });
 
-      const statusChanged = data.status !== lastNotifiedStatus;
-if (statusChanged) {
-  if (data.status === 'SCHEDULED_ACCEPTED') {
-    notifyCustomer(
-      'MyRide: Tempahan Berjadual Diterima',
-      `Slot jam ${data.scheduledTime || ''} telah diterima oleh ${data.driverName || 'pemandu'}.`,
-      false
-    );
-  } else if (data.status === 'ACCEPTED') {
-    notifyCustomer(
-      'MyRide: Pemandu Ditemui!',
-      `${data.driverName || 'Pemandu'} (${data.driverCarPlate || ''}) sedang menuju ke lokasi anda.`,
-      false
-    );
-  } else if (data.status === 'ARRIVED') {
-    notifyCustomer(
-      'MyRide: Pemandu Dah Sampai!',
-      'Pemandu telah tiba di lokasi pick up anda.',
-      true
-    );
-  } else if (data.status === 'CANCELLED') {
-    notifyCustomer('MyRide: Pesanan Dibatalkan', 'Pesanan anda telah dibatalkan.', false);
-  }
-  lastNotifiedStatus = data.status;
-}
+        // [NOTIFIKASI] Mesti berada di dalam onSnapshot supaya boleh baca pemboleh ubah `data`
+        const statusChanged = data.status !== lastNotifiedStatus;
+        if (statusChanged) {
+          if (data.status === 'SCHEDULED_ACCEPTED') {
+            notifyCustomer(
+              'MyRide: Tempahan Berjadual Diterima',
+              `Slot jam ${data.scheduledTime || ''} telah diterima oleh ${data.driverName || 'pemandu'}.`,
+              false
+            );
+          } else if (data.status === 'ACCEPTED') {
+            notifyCustomer(
+              'MyRide: Pemandu Ditemui!',
+              `${data.driverName || 'Pemandu'} (${data.driverCarPlate || ''}) sedang menuju ke lokasi anda.`,
+              false
+            );
+          } else if (data.status === 'ARRIVED') {
+            notifyCustomer(
+              'MyRide: Pemandu Dah Sampai!',
+              'Pemandu telah tiba di lokasi pick up anda.',
+              true
+            );
+          } else if (data.status === 'CANCELLED') {
+            notifyCustomer(
+              'MyRide: Pesanan Dibatalkan',
+              'Pesanan anda telah dibatalkan.',
+              false
+            );
+          }
+          lastNotifiedStatus = data.status;
+        }
+      });
     }
 
     async function cancelOrder() {
@@ -1294,6 +1328,7 @@ if (statusChanged) {
     function resetOrderUI() {
       stopUserChat(); // [CHATBOX] Tutup dan reset chatbox
       if (orderListener) orderListener();
+      if (searchTimer) clearInterval(searchTimer);
       currentOrderDocId = null;
       lastNotifiedStatus = null;
       
